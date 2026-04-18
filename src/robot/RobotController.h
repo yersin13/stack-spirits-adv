@@ -36,8 +36,11 @@ private:
   Settings&        settings;
   CharacterCore     core;
   RobotState       currentState = RobotState::Idle;
+  unsigned long    lastStatusChangeAt = 0;
 
   void applyReaction(const CharacterReaction& reaction);
   void showCharacterLine(DialogueEvent event, const BehaviorAction* action = nullptr);
   DialogueContext dialogueContext() const;
+  void setStatusText(const char* text);
+  bool canShowIdleDialogue() const;
 };

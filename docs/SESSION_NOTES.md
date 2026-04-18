@@ -17,12 +17,17 @@ This file is a lightweight working memory for short notes between sessions.
   - `CharacterDialogue`
   - `SoundManager`
 - Sound is now disabled by default via `STACK_SPIRITS_ENABLE_SOUND=0`
+- Mic-reactive listening has been parked and is disabled by default via `STACK_SPIRITS_ENABLE_MIC_REACTIVE=0`
 - Behavior/dialogue polish pass added:
   - more idle scene variety
   - contextual dialogue using boot/interactions/favorite character
 - Calmer presentation pass added:
   - less chatty wording
   - idle behaviors update status text less often
+  - direct expression labels are preserved instead of being replaced by generic text
+  - idle pacing has been slowed down to feel less busy
+  - most ambient idle actions now stay visual instead of constantly changing status text
+  - main menu wording now uses `Characters` instead of `Spirits`
   - quieter internal snapshot layer for future simulator/Stack-chan reuse
 - Portability pass added:
   - `CharacterOutputRouter` now separates character intent from direct face/expression/sound wiring
@@ -37,10 +42,10 @@ This file is a lightweight working memory for short notes between sessions.
 - Core portability pass added:
   - `CharacterCore` now centralizes behavior/state/mood/profile logic
   - `RobotController` is thinner and more orchestration-focused
-- Ambient enhancement pass added:
-  - `AmbientListener` uses the Cardputer mic for subtle reactive listening
-  - ambient sound can trigger a brief `Listening` state with cooldowns
-  - controlled by `STACK_SPIRITS_ENABLE_MIC_REACTIVE`
+- Ambient enhancement experiment was rolled back from active runtime:
+  - `AmbientListener` files remain in the repo for later investigation
+  - live mic polling caused periodic screen/audio glitches on device
+  - feature should stay disabled unless explicitly revisited
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
@@ -51,12 +56,10 @@ This file is a lightweight working memory for short notes between sessions.
 
 Refine the new behavior/audio/memory stack:
 
-- improve idle-action variety and timing
-- add richer status/dialogue phrasing
-- consider microphone/reactive listening hooks
-- decide how much memory should be persisted versus session-only
-- prepare cleaner hardware abstraction for later Stack-chan migration
-- keep the UX calm and avoid over-stylized dialogue
+- test the calmer idle pacing and reduced status churn on device
+- decide whether any characters still feel too busy or too quiet
+- continue with safe visual/behavior polish only
+- avoid microphone/reactive listening work for now
 
 Then move toward Phase 2:
 
@@ -68,4 +71,4 @@ Then move toward Phase 2:
 
 Use:
 
-`Please read README.md, docs/ROADMAP.md, and docs/SESSION_NOTES.md, then continue Phase 1 implementation.`
+`Please read README.md, docs/ROADMAP.md, and docs/SESSION_NOTES.md, then continue the safe behavior/visual enhancement pass.`

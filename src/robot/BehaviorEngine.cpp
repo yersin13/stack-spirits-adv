@@ -26,17 +26,14 @@ BehaviorAction BehaviorEngine::update(unsigned long now, const MoodEngine& mood)
     case 0:
       action.scene = BehaviorScene::ScanLeft;
       action.expression = FaceExpression::LookLeft;
-      action.status = "Scanning";
       break;
     case 1:
       action.scene = BehaviorScene::ScanRight;
       action.expression = FaceExpression::LookRight;
-      action.status = "Watching";
       break;
     case 2:
       action.scene = BehaviorScene::LookUp;
       action.expression = FaceExpression::LookUp;
-      action.status = "Thinking";
       break;
     case 3:
       action.scene = BehaviorScene::MoodPulse;
@@ -47,13 +44,11 @@ BehaviorAction BehaviorEngine::update(unsigned long now, const MoodEngine& mood)
     case 4:
       action.scene = BehaviorScene::FavoredPulse;
       action.expression = profile.favoredExpression;
-      action.status = profile.name;
       action.playful = true;
       break;
     case 5:
       action.scene = BehaviorScene::LookDown;
       action.expression = FaceExpression::LookDown;
-      action.status = "Settling";
       action.durationMs = 800 + (nextRandom() % 400);
       break;
     case 6:
@@ -65,13 +60,11 @@ BehaviorAction BehaviorEngine::update(unsigned long now, const MoodEngine& mood)
     case 7:
       action.scene = BehaviorScene::RarePulse;
       action.expression = FaceExpression::Confused;
-      action.status = "Listening";
       action.durationMs = 800 + (nextRandom() % 500);
       break;
     default:
       action.scene = BehaviorScene::RarePulse;
       action.expression = profile.rareExpression;
-      action.status = "Idle";
       break;
   }
 

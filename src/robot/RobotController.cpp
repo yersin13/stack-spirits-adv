@@ -1,5 +1,4 @@
 #include "RobotController.h"
-#include "../input/AmbientListener.h"
 
 RobotController::RobotController(CharacterOutputRouter& outputRouter, Settings& appSettings)
   : output(outputRouter), settings(appSettings) {}
@@ -10,11 +9,6 @@ CharacterCommand makeCommand(CharacterCommandType type, int value = -1) {
   command.type = type;
   command.value = value;
   return command;
-}
-
-AmbientListener& ambientListener() {
-  static AmbientListener listener;
-  return listener;
 }
 }
 
@@ -56,11 +50,10 @@ void RobotController::begin() {
   settings.recordBoot();
   core.begin();
   output.begin();
-  ambientListener().begin();
   output.setIdleExpression(core.idleExpression());
   currentState = core.state();
   output.setState(currentState);
-  output.setStatusText(core.stateLabel());
+  setStatusText(core.stateLabel());
   showCharacterLine(DialogueEvent::Boot);
   CharacterOutputIntent intent;
   intent.playSound = true;
@@ -70,11 +63,6 @@ void RobotController::begin() {
 
 void RobotController::update() {
   const unsigned long now = millis();
-
-  if (currentState == RobotState::Idle && ambientListener().update(now)) {
-    applyReaction(core.execute(makeCommand(CharacterCommandType::Listening)));
-  }
-
   applyReaction(core.update(now));
   currentState = core.state();
   output.setIdleExpression(core.idleExpression());
@@ -162,6 +150,9 @@ void RobotController::applyReaction(const CharacterReaction& reaction) {
 
   if (reaction.hasIntent) {
     output.apply(reaction.intent, core.profile());
+    if (reaction.intent.setStatus && reaction.intent.statusText != nullptr) {
+      lastStatusChangeAt = millis();
+    }
   }
 
   output.setState(currentState);
@@ -171,7 +162,8 @@ void RobotController::applyReaction(const CharacterReaction& reaction) {
     settings.recordInteraction(settings.activeSkin);
   }
 
-  if (reaction.hasDialogue) {
+  if (reaction.hasDialogue &&
+      (reaction.dialogueEvent != DialogueEvent::IdleAction || canShowIdleDialogue())) {
     showCharacterLine(reaction.dialogueEvent, &reaction.action);
   }
 
@@ -189,7 +181,7 @@ void RobotController::applyReaction(const CharacterReaction& reaction) {
 }
 
 void RobotController::showCharacterLine(DialogueEvent event, const BehaviorAction* action) {
-  output.setStatusText(CharacterDialogue::lineForEvent(core.profile(), event, core.moodEngine(), dialogueContext(), action));
+  setStatusText(CharacterDialogue::lineForEvent(core.profile(), event, core.moodEngine(), dialogueContext(), action));
 }
 
 DialogueContext RobotController::dialogueContext() const {
@@ -198,4 +190,13 @@ DialogueContext RobotController::dialogueContext() const {
   context.interactionCount = settings.interactionCount;
   context.favoriteCharacter = (settings.currentFavoriteSkin() == settings.activeSkin);
   return context;
+}
+
+void RobotController::setStatusText(const char* text) {
+  output.setStatusText(text);
+  lastStatusChangeAt = millis();
+}
+
+bool RobotController::canShowIdleDialogue() const {
+  return millis() - lastStatusChangeAt >= 6000;
 }

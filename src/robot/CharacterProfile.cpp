@@ -4,21 +4,21 @@ CharacterProfile CharacterProfile::forSkinIndex(int skinIndex) {
   switch (skinIndex) {
     case 0:
       return { "Luna", FaceExpression::Idle, FaceExpression::Happy, FaceExpression::Sleepy,
-               2600, 1000, 58, 34, 48, 1320, 1760 };
+               3400, 1400, 58, 34, 48, 1320, 1760 };
     case 1:
       return { "Totoro", FaceExpression::Sleepy, FaceExpression::Curious, FaceExpression::Happy,
-               3600, 1400, 28, 68, 34, 660, 980 };
+               4600, 1800, 28, 68, 34, 660, 980 };
     case 2:
       return { "Jiji", FaceExpression::Mischief, FaceExpression::Confused, FaceExpression::Happy,
-               2200, 900, 74, 22, 60, 1480, 2120 };
+               3000, 1200, 74, 22, 60, 1480, 2120 };
     case 3:
       return { "Calcifer", FaceExpression::Focused, FaceExpression::Angry, FaceExpression::Happy,
-               1800, 700, 82, 12, 52, 1880, 2460 };
+               2600, 1000, 82, 12, 52, 1880, 2460 };
     case 4:
       return { "Heen", FaceExpression::Curious, FaceExpression::Scared, FaceExpression::Sleepy,
-               3000, 1200, 36, 44, 72, 1040, 1540 };
+               3900, 1500, 36, 44, 72, 1040, 1540 };
     default:
       return { "Default", FaceExpression::Idle, FaceExpression::Happy, FaceExpression::Curious,
-               2600, 1000, 50, 30, 50, 1200, 1680 };
+               3400, 1400, 50, 30, 50, 1200, 1680 };
   }
 }

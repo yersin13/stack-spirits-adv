@@ -1,7 +1,7 @@
 #include "MenuOS.h"
 #include "../robot/RobotController.h"
 
-static const char* MAIN_ITEMS[]  = { "Spirits", "Expressions", "Robot", "Settings" };
+static const char* MAIN_ITEMS[]  = { "Characters", "Expressions", "Robot", "Settings" };
 static const char* EXPR_ITEMS[]  = {
   "Idle", "Happy", "Curious", "Sleepy", "Surprised",
   "Scared", "Angry", "Sad", "Mischief", "Confused",
@@ -367,7 +367,7 @@ const char* MenuOS::currentMenuLabel(int idx) const {
 const char* MenuOS::menuTitle() const {
   switch (state) {
     case MenuState::Main:        return "MENU";
-    case MenuState::Spirits:     return "Spirits";
+    case MenuState::Spirits:     return "Characters";
     case MenuState::Expressions: return "Expressions";
     case MenuState::Robot:       return "Robot";
     case MenuState::SettingsMenu:return "Settings";

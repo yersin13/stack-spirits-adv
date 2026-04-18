@@ -26,8 +26,7 @@ CharacterReaction CharacterCore::update(unsigned long now) {
       reaction.action = action;
       reaction.hasDialogue =
         action.scene == BehaviorScene::MoodPulse ||
-        action.scene == BehaviorScene::RestPause ||
-        action.scene == BehaviorScene::FavoredPulse;
+        action.scene == BehaviorScene::RestPause;
       reaction.dialogueEvent = DialogueEvent::IdleAction;
       reaction.recordInteraction = action.playful;
       reaction.logBehavior = true;
