@@ -15,10 +15,17 @@ enum class DialogueEvent {
   IdleAction
 };
 
+struct DialogueContext {
+  unsigned long bootCount = 0;
+  unsigned long interactionCount = 0;
+  bool favoriteCharacter = false;
+};
+
 class CharacterDialogue {
 public:
   static const char* lineForEvent(const CharacterProfile& profile,
                                   DialogueEvent event,
                                   const MoodEngine& mood,
+                                  const DialogueContext& context,
                                   const BehaviorAction* action = nullptr);
 };

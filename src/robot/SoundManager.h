@@ -19,4 +19,7 @@ class SoundManager {
 public:
   void begin();
   void play(SoundCue cue, const CharacterProfile& profile);
+
+private:
+  bool enabled = false;
 };

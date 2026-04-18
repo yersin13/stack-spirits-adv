@@ -16,6 +16,10 @@ This file is a lightweight working memory for short notes between sessions.
 - New experience modules added:
   - `CharacterDialogue`
   - `SoundManager`
+- Sound is now disabled by default via `STACK_SPIRITS_ENABLE_SOUND=0`
+- Behavior/dialogue polish pass added:
+  - more idle scene variety
+  - contextual dialogue using boot/interactions/favorite character
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`

@@ -42,4 +42,5 @@ private:
   unsigned long    stateStart   = 0;
 
   void showCharacterLine(DialogueEvent event, const BehaviorAction* action = nullptr);
+  DialogueContext dialogueContext() const;
 };

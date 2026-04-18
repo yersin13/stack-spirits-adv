@@ -146,5 +146,13 @@ void RobotController::sendSimulatorState() {
 }
 
 void RobotController::showCharacterLine(DialogueEvent event, const BehaviorAction* action) {
-  face.showStatusText(CharacterDialogue::lineForEvent(profile, event, mood, action));
+  face.showStatusText(CharacterDialogue::lineForEvent(profile, event, mood, dialogueContext(), action));
+}
+
+DialogueContext RobotController::dialogueContext() const {
+  DialogueContext context;
+  context.bootCount = settings.bootCount;
+  context.interactionCount = settings.interactionCount;
+  context.favoriteCharacter = (settings.currentFavoriteSkin() == settings.activeSkin);
+  return context;
 }

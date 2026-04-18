@@ -5,8 +5,21 @@
 #include "CharacterProfile.h"
 #include "MoodEngine.h"
 
+enum class BehaviorScene {
+  None,
+  ScanLeft,
+  ScanRight,
+  LookUp,
+  LookDown,
+  MoodPulse,
+  FavoredPulse,
+  RarePulse,
+  RestPause
+};
+
 struct BehaviorAction {
   bool trigger = false;
+  BehaviorScene scene = BehaviorScene::None;
   FaceExpression expression = FaceExpression::Idle;
   unsigned long durationMs = 0;
   const char* status = nullptr;
