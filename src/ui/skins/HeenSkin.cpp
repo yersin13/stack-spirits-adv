@@ -92,7 +92,10 @@ void HeenSkin::drawEyes() {
     c->fillCircle(rx + w/2 - 2, y + h/2 - 2, 1, c->color565(220, 200, 160));
   }
 
-  if (expr_ == FaceExpression::Sad || expr_ == FaceExpression::Angry) {
+  if (expr_ == FaceExpression::Sad) {
+    c->drawLine(lx, y, lx + w, y + 3, furDarkColor());
+    c->drawLine(rx, y + 3, rx + w, y, furDarkColor());
+  } else if (expr_ == FaceExpression::Angry) {
     c->drawLine(lx, y + 2, lx + w, y - 2, furDarkColor());
     c->drawLine(rx + w, y + 2, rx, y - 2, furDarkColor());
   }
@@ -113,9 +116,12 @@ void HeenSkin::drawMouth() {
     case FaceExpression::Sad:
       c->drawLine(cx - 10, 83, cx, 79, noseColor());
       c->drawLine(cx,      79, cx + 10, 83, noseColor());
+      c->drawPixel(cx, 79, noseColor());
       break;
     case FaceExpression::Angry:
-      c->drawLine(cx - 8, 82, cx + 8, 82, noseColor());
+      c->drawLine(cx - 8, 82, cx - 1, 80, noseColor());
+      c->drawLine(cx + 1, 80, cx + 8, 82, noseColor());
+      c->drawFastHLine(cx - 1, 80, 3, noseColor());
       break;
     default:
       c->drawLine(cx - 6, 81, cx + 6, 81, noseColor());
@@ -141,6 +147,8 @@ void HeenSkin::drawAccent() {
 }
 
 void HeenSkin::drawStatus(const String& status) {
+  c->fillRoundRect(58, 112, 124, 14, 7, c->color565(196, 182, 150));
+  c->drawRoundRect(58, 112, 124, 14, 7, c->color565(132, 110, 78));
   c->setTextDatum(middle_center);
   c->setTextColor(textColor(), bgColor());
   c->setTextSize(1);

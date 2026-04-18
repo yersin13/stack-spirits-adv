@@ -67,6 +67,7 @@ void CalciferSkin::drawEyes() {
     case FaceExpression::Happy:    r = 7;  y += 4; break;
     case FaceExpression::Angry:    r = 8;  y += 2; break;
     case FaceExpression::Sleepy:   r = 4;  y += 8; break;
+    case FaceExpression::Focused:  r = 7;  y += 3; break;
     default: break;
   }
 
@@ -87,6 +88,9 @@ void CalciferSkin::drawEyes() {
   if (expr_ == FaceExpression::Angry) {
     c->drawLine(lx - r, y - r/2, lx + r, y - r + 2, c->color565(200, 60, 0));
     c->drawLine(rx + r, y - r/2, rx - r, y - r + 2, c->color565(200, 60, 0));
+  } else if (expr_ == FaceExpression::Focused) {
+    c->drawFastHLine(lx - r + 2, y - r - 1, r * 2 - 3, c->color565(255, 180, 40));
+    c->drawFastHLine(rx - r + 2, y - r - 1, r * 2 - 3, c->color565(255, 180, 40));
   }
 }
 
@@ -100,6 +104,10 @@ void CalciferSkin::drawMouth() {
     case FaceExpression::Sad:
       c->drawLine(cx - 10, my + 2, cx, my - 2, c->color565(160, 60, 0));
       c->drawLine(cx, my - 2, cx + 10, my + 2, c->color565(160, 60, 0));
+      break;
+    case FaceExpression::Focused:
+      c->drawFastHLine(cx - 10, my + 1, 21, c->color565(190, 90, 0));
+      c->drawFastHLine(cx - 6, my + 4, 13, flameInner());
       break;
     case FaceExpression::Surprised:
       c->fillCircle(cx, my + 2, 8, c->color565(160, 50, 0));
@@ -138,11 +146,14 @@ void CalciferSkin::drawAccent() {
   switch (expr_) {
     case FaceExpression::Surprised: c->drawString("!",  185, 16); break;
     case FaceExpression::Angry:     c->drawString("##", 185, 16); break;
+    case FaceExpression::Focused:   c->drawString("=",  185, 16); break;
     default: break;
   }
 }
 
 void CalciferSkin::drawStatus(const String& status) {
+  c->fillRoundRect(52, 118, 136, 14, 7, c->color565(42, 20, 4));
+  c->drawRoundRect(52, 118, 136, 14, 7, c->color565(104, 52, 8));
   c->setTextDatum(middle_center);
   c->setTextColor(textColor(), bgColor());
   c->setTextSize(1);

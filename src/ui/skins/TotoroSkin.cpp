@@ -85,7 +85,7 @@ void TotoroSkin::drawEyes() {
     case FaceExpression::Sleepy:   h = 4;  y += 12; r = 2; break;
     case FaceExpression::Surprised:h = 34; y -= 4; r = 16; break;
     case FaceExpression::Scared:   h = 30; y -= 2; r = 14; break;
-    case FaceExpression::Sad:      h = 14; y += 4; r = 6; break;
+    case FaceExpression::Sad:      h = 12; y += 6; r = 6; break;
     case FaceExpression::Angry:    h = 14; y += 4; r = 6; break;
     default: break;
   }
@@ -107,6 +107,9 @@ void TotoroSkin::drawEyes() {
   if (expr_ == FaceExpression::Angry) {
     c->drawLine(lx, y, lx + w, y + 6, pupilColor());
     c->drawLine(rx + w, y, rx, y + 6, pupilColor());
+  } else if (expr_ == FaceExpression::Sad) {
+    c->drawLine(lx, y + 4, lx + w, y, pupilColor());
+    c->drawLine(rx, y, rx + w, y + 4, pupilColor());
   }
 }
 
@@ -122,8 +125,14 @@ void TotoroSkin::drawMouth() {
       c->drawLine(cx + 14, 86, cx + 6, 92, pupilColor());
       break;
     case FaceExpression::Sad:
-      c->drawLine(cx - 12, 92, cx,     88, pupilColor());
-      c->drawLine(cx,      88, cx + 12, 92, pupilColor());
+      c->drawLine(cx - 12, 90, cx,     94, pupilColor());
+      c->drawLine(cx,      94, cx + 12, 90, pupilColor());
+      c->drawPixel(cx, 94, pupilColor());
+      break;
+    case FaceExpression::Angry:
+      c->drawLine(cx - 12, 92, cx - 2, 88, pupilColor());
+      c->drawLine(cx + 2, 88, cx + 12, 92, pupilColor());
+      c->drawFastHLine(cx - 2, 88, 5, pupilColor());
       break;
     case FaceExpression::Surprised:
       c->fillCircle(cx, 90, 6, pupilColor());
@@ -155,11 +164,14 @@ void TotoroSkin::drawAccent() {
     case FaceExpression::Surprised: c->drawString("!",  185, 16); break;
     case FaceExpression::Curious:   c->drawString("?",  185, 16); break;
     case FaceExpression::Confused:  c->drawString("??", 185, 16); break;
+    case FaceExpression::Sad:       c->drawString("...", 185, 16); break;
     default: break;
   }
 }
 
 void TotoroSkin::drawStatus(const String& status) {
+  c->fillRoundRect(58, 114, 124, 14, 7, c->color565(38, 56, 28));
+  c->drawRoundRect(58, 114, 124, 14, 7, c->color565(92, 118, 74));
   c->setTextDatum(middle_center);
   c->setTextColor(textColor(), bgColor());
   c->setTextSize(1);
