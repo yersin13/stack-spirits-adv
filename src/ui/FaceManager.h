@@ -16,6 +16,9 @@ public:
   void showStatusText(const char* text);
 
   void setSkin(SkinBase* skin);
+  void setBlinkRate(unsigned long intervalMs);
+  void setAnimationSpeedPercent(int percent);
+  void setOverlayActive(bool active);
   SkinBase* getSkin() const { return activeSkin; }
   void setDirty() { dirty = true; }
 
@@ -39,6 +42,9 @@ private:
 
   bool dirty       = true;
   bool canvasReady = false;
+  unsigned long blinkIntervalMs = 3600;
+  unsigned long animIntervalMs  = 700;
+  bool overlayActive = false;
 
   void updateAnimationState();
   void drawFace();

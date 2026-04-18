@@ -46,14 +46,33 @@ void FaceManager::setSkin(SkinBase* skin) {
     activeSkin = skin;
     dirty = true;
   }
-  
+}
+
+void FaceManager::setBlinkRate(unsigned long intervalMs) {
+  blinkIntervalMs = intervalMs < 800 ? 800 : intervalMs;
+}
+
+void FaceManager::setAnimationSpeedPercent(int percent) {
+  if (percent < 25) percent = 25;
+  animIntervalMs = 700UL * 100UL / static_cast<unsigned long>(percent);
+  if (animIntervalMs < 120) animIntervalMs = 120;
+}
+
+void FaceManager::setOverlayActive(bool active) {
+  overlayActive = active;
+  if (overlayActive && blinking) {
+    blinking = false;
+    dirty = true;
+  }
 }
 
 void FaceManager::updateAnimationState() {
+  if (overlayActive) return;
+
   const unsigned long now = millis();
   bool changed = false;
 
-  if (!blinking && now - lastBlinkAt > 3600) {
+  if (!blinking && now - lastBlinkAt > blinkIntervalMs) {
     blinking = true;
     blinkStartedAt = now;
     lastBlinkAt = now;
@@ -64,7 +83,7 @@ void FaceManager::updateAnimationState() {
     changed = true;
   }
 
-  if (now - lastAnimAt > 700) {
+  if (now - lastAnimAt > animIntervalMs) {
     lastAnimAt = now;
     purrPhase = !purrPhase;
 

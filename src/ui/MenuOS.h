@@ -9,6 +9,8 @@
 #include "skins/HeenSkin.h"
 #include "../settings/Settings.h"
 
+class RobotController;
+
 enum class MenuState {
   Closed,
   Main,
@@ -20,7 +22,8 @@ enum class MenuState {
 
 class MenuOS {
 public:
-  void begin(FaceManager& face, Settings& settings);
+  MenuOS();
+  void begin(FaceManager& face, Settings& settings, RobotController* robotController = nullptr);
   void handleKey(char key);
   void update();
   bool isOpen() const { return state != MenuState::Closed; }
@@ -28,9 +31,13 @@ public:
 private:
   FaceManager* face     = nullptr;
   Settings*    settings = nullptr;
+  RobotController* robot = nullptr;
   MenuState    state    = MenuState::Closed;
   int          selectedIdx = 0;
   bool         dirty    = true;
+  bool         demoActive = false;
+  int          demoStep = 0;
+  unsigned long lastDemoAt = 0;
 
   M5Canvas overlay;
   bool     overlayReady = false;

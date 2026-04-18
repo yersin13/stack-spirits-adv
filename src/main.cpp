@@ -22,7 +22,7 @@ void setup() {
 
   settings.begin();
   face.begin();
-  menu.begin(face, settings);
+  menu.begin(face, settings, &robot);
   input.begin();
   robot.begin();
 
@@ -37,8 +37,8 @@ void setup() {
 
 void loop() {
   input.update();   // reads keyboard + calls M5Cardputer.update()
-  face.update();
-  menu.update();
-  expressions.update(face);
   robot.update();
+  expressions.update(face);
+  face.update();
+  menu.update();    // always draw menu last so it stays on top of face redraws
 }

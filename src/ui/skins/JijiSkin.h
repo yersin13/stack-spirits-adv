@@ -26,14 +26,22 @@ private:
   void drawMouth();
   void drawBow();
   void drawWhiskers();
+  void drawBackdrop();
+  void drawChestFluff();
+  void drawEyeSparkles(int x, int y, int w, int h);
   void drawAccent();
   void drawStatus(const String& status);
 
   uint16_t furColor();
+  uint16_t furShadowColor();
+  uint16_t furHighlightColor();
+  uint16_t muzzleColor();
   uint16_t eyeColor();
   uint16_t pupilColor();
+  uint16_t irisColor();
   uint16_t noseColor();
   uint16_t bowColor();
   uint16_t accentColor();
   uint16_t textColor();
+  uint16_t whiskerColor();
 };

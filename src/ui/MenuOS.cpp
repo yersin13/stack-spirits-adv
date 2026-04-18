@@ -1,4 +1,5 @@
 #include "MenuOS.h"
+#include "../robot/RobotController.h"
 
 static const char* MAIN_ITEMS[]  = { "Spirits", "Expressions", "Robot", "Settings" };
 static const char* EXPR_ITEMS[]  = {
@@ -15,10 +16,34 @@ static const FaceExpression EXPR_VALUES[] = {
   FaceExpression::LookUp,  FaceExpression::LookDown
 };
 static const char* SETTINGS_ITEMS[] = { "Brightness", "Anim Speed", "Blink Rate" };
+static const int BRIGHTNESS_VALUES[] = { 40, 60, 80, 100 };
+static const int ANIM_SPEED_VALUES[] = { 50, 75, 100, 125, 150 };
+static const int BLINK_RATE_VALUES[] = { 1800, 2600, 3600, 4800 };
 
-void MenuOS::begin(FaceManager& f, Settings& s) {
+namespace {
+void showQuickExpression(FaceManager* face, FaceExpression expr, const char* label) {
+  if (face == nullptr) return;
+  face->showExpression(expr);
+  face->showStatusText(label);
+}
+
+int nextValueFromList(int current, const int* values, int count) {
+  if (count <= 0) return current;
+  for (int i = 0; i < count; ++i) {
+    if (values[i] == current) {
+      return values[(i + 1) % count];
+    }
+  }
+  return values[0];
+}
+}
+
+MenuOS::MenuOS() : overlay(&M5.Display) {}
+
+void MenuOS::begin(FaceManager& f, Settings& s, RobotController* robotController) {
   face     = &f;
   settings = &s;
+  robot    = robotController;
 
   skins[0] = &skinLuna;
   skins[1] = &skinTotoro;
@@ -28,6 +53,9 @@ void MenuOS::begin(FaceManager& f, Settings& s) {
 
   // Apply persisted skin
   applySkin(settings->activeSkin);
+  face->setBlinkRate(settings->blinkRate);
+  face->setAnimationSpeedPercent(settings->animSpeed);
+  M5.Display.setBrightness(settings->brightness);
 
   // Compute overlay colors using display
   cBg       = M5.Display.color565( 12,  12,  28);
@@ -44,22 +72,29 @@ void MenuOS::begin(FaceManager& f, Settings& s) {
 
 void MenuOS::handleKey(char key) {
   // Quick shortcuts always available
-  if (key >= '1' && key <= '5') { applySkin(key - '1'); return; }
+  if (key >= '1' && key <= '5') {
+    demoActive = false;
+    applySkin(key - '1');
+    return;
+  }
 
   if (state == MenuState::Closed) {
-    // Expression shortcuts when menu is closed
+    // Direct emotion shortcuts while the menu is closed.
+    // This avoids the older demo-cycle behavior and keeps each key stable.
+    demoActive = false;
     switch (key) {
-      case 'h': case 'H': face->showExpression(FaceExpression::Happy);    return;
-      case 'i': case 'I': face->showExpression(FaceExpression::Idle);     return;
-      case 'c': case 'C': face->showExpression(FaceExpression::Curious);  return;
-      case 's': case 'S': face->showExpression(FaceExpression::Surprised);return;
-      case 'e': case 'E': {
-        // cycle expression
-        static int cycle = 0;
-        face->showExpression(EXPR_VALUES[cycle % EXPR_COUNT]);
-        cycle++;
-        return;
-      }
+      case 'i': case 'I': showQuickExpression(face, FaceExpression::Idle, "Idle"); return;
+      case 'h': case 'H': showQuickExpression(face, FaceExpression::Happy, "Happy"); return;
+      case 'c': case 'C': showQuickExpression(face, FaceExpression::Curious, "Curious"); return;
+      case 's': case 'S': showQuickExpression(face, FaceExpression::Surprised, "Surprised"); return;
+      case 'e': case 'E':
+      case 'y': case 'Y': showQuickExpression(face, FaceExpression::Sleepy, "Sleepy"); return;
+      case 'r': case 'R': showQuickExpression(face, FaceExpression::Scared, "Scared"); return;
+      case 'a': case 'A': showQuickExpression(face, FaceExpression::Angry, "Angry"); return;
+      case 'd': case 'D': showQuickExpression(face, FaceExpression::Sad, "Sad"); return;
+      case 'm': case 'M': showQuickExpression(face, FaceExpression::Mischief, "Mischief"); return;
+      case 'n': case 'N': showQuickExpression(face, FaceExpression::Confused, "Confused"); return;
+      case 'f': case 'F': showQuickExpression(face, FaceExpression::Focused, "Focused"); return;
       case '`': case '\t': open(); return;
       default:             return;
     }
@@ -69,7 +104,9 @@ void MenuOS::handleKey(char key) {
   switch (key) {
     case '`': case '\t':  close();       break;
     case '\b':            back();        break;
-    case '\r':            select();      break;
+    case '\r':
+    case '\n':
+    case ' ':             select();      break;
     case ';':             navigateUp();  break;
     case '.':             navigateDown();break;
     case 'w': case 'W':  navigateUp();  break;
@@ -78,6 +115,15 @@ void MenuOS::handleKey(char key) {
 }
 
 void MenuOS::update() {
+  if (demoActive && state == MenuState::Closed) {
+    const unsigned long now = millis();
+    if (now - lastDemoAt >= 1200) {
+      lastDemoAt = now;
+      applyExpression(demoStep % EXPR_COUNT);
+      demoStep++;
+    }
+  }
+
   if (state == MenuState::Closed) return;
   if (!overlayReady) return;
   drawOverlay();
@@ -87,17 +133,16 @@ void MenuOS::open() {
   state = MenuState::Main;
   selectedIdx = 0;
   dirty = true;
+  demoActive = false;
+  face->setOverlayActive(true);
   face->showStatusText("Menu");
 }
 
 void MenuOS::close() {
   state = MenuState::Closed;
+  face->setOverlayActive(false);
   face->showStatusText(skins[settings->activeSkin]->name());
-  // Force face redraw to clear overlay
-  face->showExpression(face->getSkin() == skins[settings->activeSkin]
-                       ? face->getSkin() == skins[0] ? FaceExpression::Idle
-                                                      : FaceExpression::Idle
-                       : FaceExpression::Idle);
+  face->setDirty();
 }
 
 void MenuOS::navigateUp() {
@@ -126,25 +171,77 @@ void MenuOS::select() {
       break;
 
     case MenuState::Spirits:
+      demoActive = false;
       applySkin(selectedIdx);
-      back();
+      close();
       break;
 
     case MenuState::Expressions:
+      demoActive = false;
       applyExpression(selectedIdx);
+      close();
       break;
 
     case MenuState::Robot:
-      // Run expression demo cycle
-      if (selectedIdx == 0) {
-        static int demoStep = 0;
-        applyExpression(demoStep % EXPR_COUNT);
-        demoStep++;
+      if (robot == nullptr) break;
+      switch (selectedIdx) {
+        case 0:
+          demoActive = true;
+          demoStep = 0;
+          lastDemoAt = 0;
+          applyExpression(demoStep);
+          demoStep = 1;
+          face->showStatusText("Demo");
+          close();
+          break;
+        case 1:
+          demoActive = false;
+          robot->triggerThinking();
+          face->showStatusText("Thinking");
+          close();
+          break;
+        case 2:
+          demoActive = false;
+          robot->triggerSleeping();
+          face->showStatusText("Sleepy");
+          close();
+          break;
+        case 3:
+          demoActive = false;
+          robot->sendSimulatorState();
+          face->showStatusText("State Sent");
+          close();
+          break;
       }
       break;
 
     case MenuState::SettingsMenu:
-      // TODO: value adjustment on subsequent presses
+      if (selectedIdx == 0) {
+        settings->brightness = nextValueFromList(
+          settings->brightness,
+          BRIGHTNESS_VALUES,
+          sizeof(BRIGHTNESS_VALUES) / sizeof(BRIGHTNESS_VALUES[0])
+        );
+        M5.Display.setBrightness(settings->brightness);
+        face->showStatusText((String("Bright ") + settings->brightness).c_str());
+      } else if (selectedIdx == 1) {
+        settings->animSpeed = nextValueFromList(
+          settings->animSpeed,
+          ANIM_SPEED_VALUES,
+          sizeof(ANIM_SPEED_VALUES) / sizeof(ANIM_SPEED_VALUES[0])
+        );
+        face->setAnimationSpeedPercent(settings->animSpeed);
+        face->showStatusText((String("Anim ") + settings->animSpeed + "%").c_str());
+      } else if (selectedIdx == 2) {
+        settings->blinkRate = nextValueFromList(
+          settings->blinkRate,
+          BLINK_RATE_VALUES,
+          sizeof(BLINK_RATE_VALUES) / sizeof(BLINK_RATE_VALUES[0])
+        );
+        face->setBlinkRate(settings->blinkRate);
+        face->showStatusText((String("Blink ") + settings->blinkRate).c_str());
+      }
+      settings->save();
       break;
 
     default: break;
@@ -181,7 +278,7 @@ int MenuOS::currentMenuSize() const {
     case MenuState::Main:        return 4;
     case MenuState::Spirits:     return SKIN_COUNT;
     case MenuState::Expressions: return EXPR_COUNT;
-    case MenuState::Robot:       return 2;
+    case MenuState::Robot:       return 4;
     case MenuState::SettingsMenu:return 3;
     default: return 0;
   }
@@ -196,11 +293,20 @@ const char* MenuOS::currentMenuLabel(int idx) const {
     case MenuState::Expressions:
       return EXPR_ITEMS[idx];
     case MenuState::Robot: {
-      static const char* robotItems[] = { "Run Demo", "Serial Log" };
+      static const char* robotItems[] = { "Demo", "Thinking", "Sleep", "Send State" };
       return robotItems[idx];
     }
-    case MenuState::SettingsMenu:
-      return SETTINGS_ITEMS[idx];
+    case MenuState::SettingsMenu: {
+      static String label;
+      if (idx == 0) {
+        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->brightness;
+      } else if (idx == 1) {
+        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->animSpeed + "%";
+      } else {
+        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->blinkRate;
+      }
+      return label.c_str();
+    }
     default: return "";
   }
 }

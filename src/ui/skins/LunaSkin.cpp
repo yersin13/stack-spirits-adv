@@ -124,18 +124,19 @@ void LunaSkin::drawEyes() {
   int rightX = RIGHT_EYE_BASE_X + gazeX_;
   int y = EYE_BASE_Y + gazeY_;
   int w = EYE_W, h = EYE_H, r = EYE_R;
+  bool allowDepth = true;
 
   switch (expr_) {
     case FaceExpression::Happy:     h = 10; y += 4; r = 5; break;
     case FaceExpression::Curious:   h = 14; w = 22; y -= 1; r = 6; break;
-    case FaceExpression::Sleepy:    h = 3;  y += 8; r = 2; break;
-    case FaceExpression::Surprised: w = 16; h = 22; y -= 2; r = 8; leftX += 4; rightX += 4; break;
+    case FaceExpression::Sleepy:    h = 3;  y += 8; r = 2; allowDepth = false; break;
+    case FaceExpression::Surprised: w = 16; h = 22; y -= 2; leftX += 4; rightX += 4; r = 8; break;
     case FaceExpression::Scared:    w = 20; h = 20; y -= 1; leftX += 2; rightX += 2; r = 8; break;
     case FaceExpression::Angry:     h = 12; y += 2; r = 5; break;
     case FaceExpression::Sad:       h = 12; y += 4; r = 6; break;
     case FaceExpression::Mischief:  h = 12; y += 2; r = 6; break;
     case FaceExpression::Confused:  h = 14; w = 22; r = 6; break;
-    case FaceExpression::Focused:   h = 8;  y += 4; r = 4; break;
+    case FaceExpression::Focused:   h = 8;  y += 4; r = 4; allowDepth = false; break;
     default: break;
   }
 
@@ -143,97 +144,173 @@ void LunaSkin::drawEyes() {
       expr_ != FaceExpression::Surprised &&
       expr_ != FaceExpression::Scared) {
     h = 2; y += 8; r = 2;
+    allowDepth = false;
   }
+
+  auto drawEyeBody = [&](int x, int eyeY, int eyeW, int eyeH, int eyeR, bool slantLeft, bool slantRight) {
+    if (slantLeft || slantRight) {
+      c->fillRoundRect(x, eyeY + 2, eyeW, eyeH - 2, eyeR, eyeColor());
+      if (slantLeft) {
+        c->fillTriangle(x, eyeY + 2, x + 8, eyeY, x + 14, eyeY + 2, eyeColor());
+      }
+      if (slantRight) {
+        c->fillTriangle(x + eyeW - 14, eyeY + 2, x + eyeW - 8, eyeY, x + eyeW, eyeY + 2, eyeColor());
+      }
+    } else {
+      c->fillRoundRect(x, eyeY, eyeW, eyeH, eyeR, eyeColor());
+    }
+  };
 
   if (expr_ == FaceExpression::Angry) {
-    c->fillRoundRect(leftX, y + 2, w, h - 2, r, eyeColor());
-    c->fillTriangle(leftX, y + 2, leftX + 8, y, leftX + 14, y + 2, eyeColor());
-    c->fillRoundRect(rightX, y + 2, w, h - 2, r, eyeColor());
-    c->fillTriangle(rightX + w - 14, y + 2, rightX + w - 8, y, rightX + w, y + 2, eyeColor());
+    drawEyeBody(leftX, y, w, h, r, true, false);
+    drawEyeBody(rightX, y, w, h, r, false, true);
   } else if (expr_ == FaceExpression::Confused) {
-    c->fillRoundRect(leftX, y, w, h, r, eyeColor());
-    c->fillRoundRect(rightX, y + 4, w, h - 4, r, eyeColor());
+    drawEyeBody(leftX, y, w, h, r, false, false);
+    drawEyeBody(rightX, y + 4, w, h - 4, r, false, false);
   } else if (expr_ == FaceExpression::Mischief) {
-    c->fillRoundRect(leftX, y + 2, w, h - 2, r, eyeColor());
-    c->fillRoundRect(rightX, y, w, h, r, eyeColor());
+    drawEyeBody(leftX, y + 2, w, h - 2, r, false, false);
+    drawEyeBody(rightX, y, w, h, r, false, false);
   } else {
-    c->fillRoundRect(leftX, y, w, h, r, eyeColor());
-    c->fillRoundRect(rightX, y, w, h, r, eyeColor());
+    drawEyeBody(leftX, y, w, h, r, false, false);
+    drawEyeBody(rightX, y, w, h, r, false, false);
   }
 
-  if (!blinking_ && expr_ != FaceExpression::Sleepy) {
-    c->fillCircle(leftX + 7,  y + 5, 2, TFT_WHITE);
-    c->fillCircle(rightX + 7, y + 5, 2, TFT_WHITE);
+  if (!allowDepth) {
+    if (!blinking_ && expr_ != FaceExpression::Sleepy) {
+      c->fillCircle(leftX + 7,  y + 5, 2, TFT_WHITE);
+      c->fillCircle(rightX + 7, y + 5, 2, TFT_WHITE);
+    }
+    return;
+  }
+
+  int innerInsetX = (w >= 20) ? 2 : 1;
+  int innerInsetY = (h >= 16) ? 2 : 1;
+  int innerW = w - (innerInsetX * 2);
+  int innerH = h - (innerInsetY * 2);
+  int innerR = (r > 2) ? r - 2 : r;
+  uint16_t deepColor = c->color565(10, 14, 22);
+  uint16_t irisColor = c->color565(120, 170, 205);
+
+  auto drawEyeDepth = [&](int x, int eyeY) {
+    if (innerW > 4 && innerH > 4) {
+      c->fillRoundRect(x + innerInsetX, eyeY + innerInsetY, innerW, innerH, innerR, deepColor);
+    }
+
+    int shineX = x + 7;
+    int shineY = eyeY + 5;
+    int irisX = x + w / 2;
+    int irisY = eyeY + h - 4;
+
+    if (expr_ == FaceExpression::Surprised || expr_ == FaceExpression::Scared) {
+      irisY = eyeY + h - 6;
+    } else if (expr_ == FaceExpression::Happy) {
+      irisY = eyeY + h - 3;
+    }
+
+    if (h >= 10) {
+      c->fillCircle(irisX, irisY, 3, irisColor);
+    }
+
+    c->fillCircle(shineX, shineY, 3, TFT_WHITE);
+    c->fillCircle(shineX + 4, shineY + 4, 1, TFT_WHITE);
+  };
+
+  if (expr_ == FaceExpression::Confused) {
+    drawEyeDepth(leftX, y);
+    drawEyeDepth(rightX, y + 4);
+  } else if (expr_ == FaceExpression::Mischief) {
+    drawEyeDepth(leftX, y + 2);
+    drawEyeDepth(rightX, y);
+  } else {
+    drawEyeDepth(leftX, y);
+    drawEyeDepth(rightX, y);
   }
 }
 
 void LunaSkin::drawMouth() {
   c->fillTriangle(NOSE_X - 4, NOSE_Y, NOSE_X + 4, NOSE_Y, NOSE_X, NOSE_Y + 4, eyeColor());
 
+  auto drawNoseStem = [&]() {
+    c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+  };
+
+  auto drawIdleSmile = [&]() {
+    c->drawLine(NOSE_X - 5, MOUTH_Y - 1, NOSE_X - 1, MOUTH_Y - 4, eyeColor());
+    c->drawLine(NOSE_X - 1, MOUTH_Y - 4, NOSE_X,     MOUTH_Y - 2, eyeColor());
+    c->drawLine(NOSE_X,     MOUTH_Y - 2, NOSE_X + 1, MOUTH_Y - 4, eyeColor());
+    c->drawLine(NOSE_X + 1, MOUTH_Y - 4, NOSE_X + 5, MOUTH_Y - 1, eyeColor());
+  };
+
   switch (expr_) {
     case FaceExpression::Idle:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
-      c->drawLine(NOSE_X - 5, MOUTH_Y - 1, NOSE_X - 1, MOUTH_Y - 4, eyeColor());
-      c->drawLine(NOSE_X - 1, MOUTH_Y - 4, NOSE_X,     MOUTH_Y - 2, eyeColor());
-      c->drawLine(NOSE_X,     MOUTH_Y - 2, NOSE_X + 1, MOUTH_Y - 4, eyeColor());
-      c->drawLine(NOSE_X + 1, MOUTH_Y - 4, NOSE_X + 5, MOUTH_Y - 1, eyeColor());
+      drawNoseStem();
+      drawIdleSmile();
       break;
+
     case FaceExpression::Happy:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
-      c->drawLine(NOSE_X, NOSE_Y + 7, NOSE_X - 6, MOUTH_Y - 1, eyeColor());
-      c->drawLine(NOSE_X, NOSE_Y + 7, NOSE_X + 6, MOUTH_Y - 1, eyeColor());
-      c->drawLine(NOSE_X - 6,  MOUTH_Y - 1, NOSE_X - 10, MOUTH_Y - 4, eyeColor());
-      c->drawLine(NOSE_X + 6,  MOUTH_Y - 1, NOSE_X + 10, MOUTH_Y - 4, eyeColor());
+      drawNoseStem();
+      c->fillRoundRect(NOSE_X - 8, MOUTH_Y - 3, 16, 10, 4, eyeColor());
+      c->fillRoundRect(NOSE_X - 6, MOUTH_Y - 3, 12, 4, 3, furLightColor());
+      c->fillRoundRect(NOSE_X - 5, MOUTH_Y + 1, 10, 4, 2, cheekColor());
       break;
+
     case FaceExpression::Curious:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 4, MOUTH_Y, NOSE_X + 4, MOUTH_Y - 2, eyeColor());
       break;
+
     case FaceExpression::Sleepy:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 6, MOUTH_Y, NOSE_X + 6, MOUTH_Y, eyeColor());
       break;
+
     case FaceExpression::Surprised:
       c->fillCircle(NOSE_X, MOUTH_Y - 1, 4, eyeColor());
+      c->fillCircle(NOSE_X, MOUTH_Y, 2, furLightColor());
       break;
+
     case FaceExpression::Scared:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 5, MOUTH_Y,     NOSE_X - 2, MOUTH_Y - 3, eyeColor());
       c->drawLine(NOSE_X - 2, MOUTH_Y - 3, NOSE_X,     MOUTH_Y - 1, eyeColor());
       c->drawLine(NOSE_X,     MOUTH_Y - 1, NOSE_X + 2, MOUTH_Y - 3, eyeColor());
       c->drawLine(NOSE_X + 2, MOUTH_Y - 3, NOSE_X + 5, MOUTH_Y,     eyeColor());
       break;
+
     case FaceExpression::Angry:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 6, MOUTH_Y + 1, NOSE_X,     MOUTH_Y - 2, eyeColor());
       c->drawLine(NOSE_X,     MOUTH_Y - 2, NOSE_X + 6, MOUTH_Y + 1, eyeColor());
       break;
+
     case FaceExpression::Sad:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 6, MOUTH_Y - 1, NOSE_X,     MOUTH_Y + 2, eyeColor());
       c->drawLine(NOSE_X,     MOUTH_Y + 2, NOSE_X + 6, MOUTH_Y - 1, eyeColor());
       break;
+
     case FaceExpression::Mischief:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 4, MOUTH_Y, NOSE_X + 5, MOUTH_Y - 2, eyeColor());
+      c->drawPixel(NOSE_X + 3, MOUTH_Y - 1, TFT_WHITE);
       break;
+
     case FaceExpression::Confused:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 4, MOUTH_Y, NOSE_X + 4, MOUTH_Y - 1, eyeColor());
       break;
+
     case FaceExpression::Focused:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
+      drawNoseStem();
       c->drawLine(NOSE_X - 5, MOUTH_Y, NOSE_X + 5, MOUTH_Y, eyeColor());
       break;
+
     case FaceExpression::LookLeft:
     case FaceExpression::LookRight:
     case FaceExpression::LookUp:
     case FaceExpression::LookDown:
-      c->drawLine(NOSE_X, NOSE_Y + 4, NOSE_X, NOSE_Y + 7, eyeColor());
-      c->drawLine(NOSE_X - 5, MOUTH_Y - 1, NOSE_X - 1, MOUTH_Y - 4, eyeColor());
-      c->drawLine(NOSE_X - 1, MOUTH_Y - 4, NOSE_X,     MOUTH_Y - 2, eyeColor());
-      c->drawLine(NOSE_X,     MOUTH_Y - 2, NOSE_X + 1, MOUTH_Y - 4, eyeColor());
-      c->drawLine(NOSE_X + 1, MOUTH_Y - 4, NOSE_X + 5, MOUTH_Y - 1, eyeColor());
+      drawNoseStem();
+      drawIdleSmile();
       break;
   }
 }
