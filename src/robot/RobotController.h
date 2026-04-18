@@ -7,14 +7,13 @@
 #include "CharacterDialogue.h"
 #include "MoodEngine.h"
 #include "BehaviorEngine.h"
+#include "CharacterOutputRouter.h"
 #include "RobotSnapshot.h"
-#include "SoundManager.h"
 #include "../settings/Settings.h"
-#include "../ui/FaceManager.h"
 
 class RobotController {
 public:
-  RobotController(FaceManager& faceManager, ExpressionEngine& engine, Settings& appSettings);
+  RobotController(CharacterOutputRouter& outputRouter, Settings& appSettings);
 
   void begin();
   void update();
@@ -33,13 +32,11 @@ public:
   void sendSimulatorState();
 
 private:
-  FaceManager&     face;
-  ExpressionEngine& expressions;
+  CharacterOutputRouter& output;
   Settings&        settings;
   CharacterProfile  profile = CharacterProfile::forSkinIndex(0);
   MoodEngine        mood;
   BehaviorEngine    behavior;
-  SoundManager      sound;
   RobotState       currentState = RobotState::Idle;
   unsigned long    stateStart   = 0;
 

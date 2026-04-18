@@ -2,6 +2,7 @@
 #include "ui/FaceManager.h"
 #include "ui/MenuOS.h"
 #include "input/InputHandler.h"
+#include "robot/CharacterOutputRouter.h"
 #include "robot/RobotController.h"
 #include "robot/ExpressionEngine.h"
 #include "settings/Settings.h"
@@ -9,9 +10,10 @@
 Settings        settings;
 FaceManager     face;
 ExpressionEngine expressions;
+CharacterOutputRouter outputs(face, expressions);
 MenuOS          menu;
 InputHandler    input;
-RobotController robot(face, expressions, settings);
+RobotController robot(outputs, settings);
 
 void setup() {
   auto cfg = M5.config();

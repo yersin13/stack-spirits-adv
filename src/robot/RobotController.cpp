@@ -1,37 +1,47 @@
 #include "RobotController.h"
 
-RobotController::RobotController(FaceManager& faceManager, ExpressionEngine& engine, Settings& appSettings)
-  : face(faceManager), expressions(engine), settings(appSettings) {}
+RobotController::RobotController(CharacterOutputRouter& outputRouter, Settings& appSettings)
+  : output(outputRouter), settings(appSettings) {}
 
 void RobotController::begin() {
   settings.recordBoot();
   mood.begin(profile);
   behavior.begin(profile);
-  sound.begin();
+  output.begin();
   mood.onEvent(MoodEvent::Boot);
-  expressions.setIdleExpression(mood.currentIdleExpression());
+  output.setIdleExpression(mood.currentIdleExpression());
   changeState(RobotState::Idle);
   showCharacterLine(DialogueEvent::Boot);
-  sound.play(SoundCue::Boot, profile);
+  CharacterOutputIntent intent;
+  intent.playSound = true;
+  intent.soundCue = SoundCue::Boot;
+  output.apply(intent, profile);
 }
 
 void RobotController::update() {
   const unsigned long now = millis();
   mood.update(now);
-  expressions.setIdleExpression(mood.currentIdleExpression());
+  output.setIdleExpression(mood.currentIdleExpression());
 
   if (currentState == RobotState::Idle) {
     const BehaviorAction action = behavior.update(now, mood);
     if (action.trigger) {
       mood.onEvent(MoodEvent::IdlePulse);
-      expressions.setOverride(action.expression, static_cast<int>(action.durationMs));
+      CharacterOutputIntent intent;
+      intent.setOverrideExpression = true;
+      intent.overrideExpression = action.expression;
+      intent.overrideDurationMs = static_cast<int>(action.durationMs);
+      output.apply(intent, profile);
       if (shouldShowIdleLine(action)) {
         showCharacterLine(DialogueEvent::IdleAction, &action);
       }
       if (action.playful) {
         settings.recordInteraction(settings.activeSkin);
       }
-      sound.play(SoundCue::IdleAction, profile);
+      CharacterOutputIntent soundIntent;
+      soundIntent.playSound = true;
+      soundIntent.soundCue = SoundCue::IdleAction;
+      output.apply(soundIntent, profile);
       Serial.print("[BEHAVIOR] ");
       Serial.println(action.status != nullptr ? action.status : "Idle pulse");
     }
@@ -52,10 +62,17 @@ void RobotController::triggerGreeting() { changeState(RobotState::Happy); }
 void RobotController::triggerThinking() { changeState(RobotState::Thinking); }
 void RobotController::triggerSleeping() {
   mood.onEvent(MoodEvent::SleepingStarted);
-  expressions.setOverride(FaceExpression::Sleepy, 0);
+  CharacterOutputIntent intent;
+  intent.setOverrideExpression = true;
+  intent.overrideExpression = FaceExpression::Sleepy;
+  intent.overrideDurationMs = 0;
+  output.apply(intent, profile);
   settings.recordInteraction(settings.activeSkin);
   showCharacterLine(DialogueEvent::Sleeping);
-  sound.play(SoundCue::Sleeping, profile);
+  CharacterOutputIntent soundIntent;
+  soundIntent.playSound = true;
+  soundIntent.soundCue = SoundCue::Sleeping;
+  output.apply(soundIntent, profile);
 }
 
 void RobotController::setCharacterBySkin(int skinIndex) {
@@ -64,9 +81,12 @@ void RobotController::setCharacterBySkin(int skinIndex) {
   mood.setProfile(profile);
   mood.onEvent(MoodEvent::CharacterChanged);
   behavior.setProfile(profile);
-  expressions.setIdleExpression(mood.currentIdleExpression());
+  output.setIdleExpression(mood.currentIdleExpression());
   showCharacterLine(DialogueEvent::CharacterChanged);
-  sound.play(SoundCue::CharacterChanged, profile);
+  CharacterOutputIntent soundIntent;
+  soundIntent.playSound = true;
+  soundIntent.soundCue = SoundCue::CharacterChanged;
+  output.apply(soundIntent, profile);
 
   Serial.print("[CHARACTER] ");
   Serial.print(profile.name);
@@ -76,18 +96,27 @@ void RobotController::setCharacterBySkin(int skinIndex) {
 
 void RobotController::notifyDirectExpression() {
   mood.onEvent(MoodEvent::DirectExpression);
-  expressions.setIdleExpression(mood.currentIdleExpression());
+  output.setIdleExpression(mood.currentIdleExpression());
   settings.recordInteraction(settings.activeSkin);
   showCharacterLine(DialogueEvent::DirectExpression);
-  sound.play(SoundCue::DirectExpression, profile);
+  CharacterOutputIntent soundIntent;
+  soundIntent.playSound = true;
+  soundIntent.soundCue = SoundCue::DirectExpression;
+  output.apply(soundIntent, profile);
 }
 
 void RobotController::notifyMenuOpened() {
-  sound.play(SoundCue::MenuOpen, profile);
+  CharacterOutputIntent soundIntent;
+  soundIntent.playSound = true;
+  soundIntent.soundCue = SoundCue::MenuOpen;
+  output.apply(soundIntent, profile);
 }
 
 void RobotController::notifyMenuClosed() {
-  sound.play(SoundCue::MenuClose, profile);
+  CharacterOutputIntent soundIntent;
+  soundIntent.playSound = true;
+  soundIntent.soundCue = SoundCue::MenuClose;
+  output.apply(soundIntent, profile);
 }
 
 void RobotController::changeState(RobotState newState) {
@@ -97,15 +126,20 @@ void RobotController::changeState(RobotState newState) {
   Serial.print("[STATE] ");
   Serial.println(stateToString(currentState));
 
-  face.showStatusText(stateToString(currentState));
-  expressions.setState(currentState);
+  output.setStatusText(stateToString(currentState));
+  output.setState(currentState);
 
   switch (currentState) {
     case RobotState::Happy:
       mood.onEvent(MoodEvent::Greeting);
       settings.recordInteraction(settings.activeSkin);
       showCharacterLine(DialogueEvent::Greeting);
-      sound.play(SoundCue::Greeting, profile);
+      {
+        CharacterOutputIntent soundIntent;
+        soundIntent.playSound = true;
+        soundIntent.soundCue = SoundCue::Greeting;
+        output.apply(soundIntent, profile);
+      }
       Serial.println("[MOTION] nod");
       Serial.println("[AUDIO] Hello!");
       break;
@@ -113,13 +147,21 @@ void RobotController::changeState(RobotState newState) {
       mood.onEvent(MoodEvent::ThinkingStarted);
       settings.recordInteraction(settings.activeSkin);
       showCharacterLine(DialogueEvent::Thinking);
-      sound.play(SoundCue::Thinking, profile);
+      {
+        CharacterOutputIntent soundIntent;
+        soundIntent.playSound = true;
+        soundIntent.soundCue = SoundCue::Thinking;
+        output.apply(soundIntent, profile);
+      }
       Serial.println("[MOTION] look up");
       break;
     default: break;
   }
 
-  expressions.setIdleExpression(mood.currentIdleExpression());
+  CharacterOutputIntent idleIntent;
+  idleIntent.setIdleExpression = true;
+  idleIntent.idleExpression = mood.currentIdleExpression();
+  output.apply(idleIntent, profile);
 }
 
 const char* RobotController::stateToString(RobotState state) const {
@@ -168,7 +210,7 @@ void RobotController::sendSimulatorState() {
 }
 
 void RobotController::showCharacterLine(DialogueEvent event, const BehaviorAction* action) {
-  face.showStatusText(CharacterDialogue::lineForEvent(profile, event, mood, dialogueContext(), action));
+  output.setStatusText(CharacterDialogue::lineForEvent(profile, event, mood, dialogueContext(), action));
 }
 
 bool RobotController::shouldShowIdleLine(const BehaviorAction& action) const {

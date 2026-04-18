@@ -24,6 +24,9 @@ This file is a lightweight working memory for short notes between sessions.
   - less chatty wording
   - idle behaviors update status text less often
   - quieter internal snapshot layer for future simulator/Stack-chan reuse
+- Portability pass added:
+  - `CharacterOutputRouter` now separates character intent from direct face/expression/sound wiring
+  - `RobotController` is less coupled to Cardputer-specific output paths
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
