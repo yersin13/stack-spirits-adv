@@ -2,7 +2,10 @@
 
 enum class RobotState {
   Idle,
-  Greeting,
+  Listening,
   Thinking,
-  Sleeping
+  Speaking,
+  Error,
+  Happy,
+  Sad
 };

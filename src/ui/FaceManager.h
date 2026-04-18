@@ -17,6 +17,7 @@ public:
 
   void setSkin(SkinBase* skin);
   SkinBase* getSkin() const { return activeSkin; }
+  void setDirty() { dirty = true; }
 
 private:
   FaceExpression currentExpression = FaceExpression::Idle;

@@ -1,96 +1,44 @@
-#include <M5Unified.h>
+#include <M5Cardputer.h>
 #include "ui/FaceManager.h"
+#include "ui/MenuOS.h"
+#include "input/InputHandler.h"
 #include "robot/RobotController.h"
+#include "robot/ExpressionEngine.h"
+#include "settings/Settings.h"
 
-FaceManager face;
-RobotController robot(face);
+Settings        settings;
+FaceManager     face;
+ExpressionEngine expressions;
+MenuOS          menu;
+InputHandler    input;
+RobotController robot(face, expressions);
 
 void setup() {
   auto cfg = M5.config();
-  M5.begin(cfg);
+  M5Cardputer.begin(cfg, true);
 
   Serial.begin(115200);
-  delay(500);
+  delay(300);
 
+  settings.begin();
   face.begin();
+  menu.begin(face, settings);
+  input.begin();
   robot.begin();
+
+  expressions.setState(RobotState::Idle);
+
+  input.onKey([](char k) {
+    menu.handleKey(k);
+  });
+
+  Serial.println("[BOOT] Stackchan ready");
 }
 
 void loop() {
-  M5.update();
-
+  input.update();   // reads keyboard + calls M5Cardputer.update()
   face.update();
+  menu.update();
+  expressions.update(face);
   robot.update();
-
-  static unsigned long lastStateChange = 0;
-  static int demoStep = 0;
-
-  if (millis() - lastStateChange >= 2600) {
-    lastStateChange = millis();
-
-    switch (demoStep) {
-      case 0:
-        face.showExpression(FaceExpression::Idle);
-        face.showStatusText("Idle");
-        break;
-      case 1:
-        face.showExpression(FaceExpression::Happy);
-        face.showStatusText("Happy");
-        break;
-      case 2:
-        face.showExpression(FaceExpression::Curious);
-        face.showStatusText("Curious");
-        break;
-      case 3:
-        face.showExpression(FaceExpression::Sleepy);
-        face.showStatusText("Sleepy");
-        break;
-      case 4:
-        face.showExpression(FaceExpression::Surprised);
-        face.showStatusText("Surprised");
-        break;
-      case 5:
-        face.showExpression(FaceExpression::Scared);
-        face.showStatusText("Scared");
-        break;
-      case 6:
-        face.showExpression(FaceExpression::Angry);
-        face.showStatusText("Angry");
-        break;
-      case 7:
-        face.showExpression(FaceExpression::Sad);
-        face.showStatusText("Sad");
-        break;
-      case 8:
-        face.showExpression(FaceExpression::Mischief);
-        face.showStatusText("Mischief");
-        break;
-      case 9:
-        face.showExpression(FaceExpression::Confused);
-        face.showStatusText("Confused");
-        break;
-      case 10:
-        face.showExpression(FaceExpression::Focused);
-        face.showStatusText("Focused");
-        break;
-      case 11:
-        face.showExpression(FaceExpression::LookLeft);
-        face.showStatusText("Look Left");
-        break;
-      case 12:
-        face.showExpression(FaceExpression::LookRight);
-        face.showStatusText("Look Right");
-        break;
-      case 13:
-        face.showExpression(FaceExpression::LookUp);
-        face.showStatusText("Look Up");
-        break;
-      case 14:
-        face.showExpression(FaceExpression::LookDown);
-        face.showStatusText("Look Down");
-        break;
-    }
-
-    demoStep = (demoStep + 1) % 15;
-  }
 }

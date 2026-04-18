@@ -2,11 +2,12 @@
 
 #include <Arduino.h>
 #include "RobotState.h"
+#include "ExpressionEngine.h"
 #include "../ui/FaceManager.h"
 
 class RobotController {
 public:
-  RobotController(FaceManager& faceManager);
+  RobotController(FaceManager& faceManager, ExpressionEngine& engine);
 
   void begin();
   void update();
@@ -16,13 +17,13 @@ public:
   void triggerSleeping();
 
   void changeState(RobotState newState);
-  const char* stateToString(RobotState state);
-  const char* currentExpressionToString() const;
+  const char* stateToString(RobotState state) const;
   void sendSimulatorState();
 
 private:
-  FaceManager& face;
-  RobotState currentState = RobotState::Idle;
-  unsigned long stateStart = 0;
-  unsigned long lastIdleAction = 0;
+  FaceManager&     face;
+  ExpressionEngine& expressions;
+  RobotState       currentState = RobotState::Idle;
+  unsigned long    stateStart   = 0;
+  unsigned long    lastIdleAnim = 0;
 };
