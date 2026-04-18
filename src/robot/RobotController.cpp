@@ -3,6 +3,40 @@
 RobotController::RobotController(CharacterOutputRouter& outputRouter, Settings& appSettings)
   : output(outputRouter), settings(appSettings) {}
 
+void RobotController::execute(const CharacterCommand& command) {
+  switch (command.type) {
+    case CharacterCommandType::Greeting:
+      triggerGreeting();
+      break;
+    case CharacterCommandType::Thinking:
+      triggerThinking();
+      break;
+    case CharacterCommandType::Sleeping:
+      triggerSleeping();
+      break;
+    case CharacterCommandType::SendState:
+      sendSimulatorState();
+      break;
+    case CharacterCommandType::MenuOpened:
+      notifyMenuOpened();
+      break;
+    case CharacterCommandType::MenuClosed:
+      notifyMenuClosed();
+      break;
+    case CharacterCommandType::DirectExpression:
+      notifyDirectExpression();
+      break;
+    case CharacterCommandType::SetCharacter:
+      if (command.value >= 0) {
+        setCharacterBySkin(command.value);
+      }
+      break;
+    case CharacterCommandType::None:
+    default:
+      break;
+  }
+}
+
 void RobotController::begin() {
   settings.recordBoot();
   mood.begin(profile);

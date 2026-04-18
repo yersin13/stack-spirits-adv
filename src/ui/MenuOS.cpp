@@ -21,13 +21,19 @@ static const int ANIM_SPEED_VALUES[] = { 50, 75, 100, 125, 150 };
 static const int BLINK_RATE_VALUES[] = { 1800, 2600, 3600, 4800 };
 
 namespace {
+void executeRobotCommand(RobotController* robot, CharacterCommandType type, int value = -1) {
+  if (robot == nullptr) return;
+  CharacterCommand command;
+  command.type = type;
+  command.value = value;
+  robot->execute(command);
+}
+
 void showQuickExpression(FaceManager* face, RobotController* robot, FaceExpression expr, const char* label) {
   if (face == nullptr) return;
   face->showExpression(expr);
   face->showStatusText(label);
-  if (robot != nullptr) {
-    robot->notifyDirectExpression();
-  }
+  executeRobotCommand(robot, CharacterCommandType::DirectExpression);
 }
 
 int nextValueFromList(int current, const int* values, int count) {
@@ -178,18 +184,14 @@ void MenuOS::open() {
   dirty = true;
   demoActive = false;
   face->setOverlayActive(true);
-  if (robot != nullptr) {
-    robot->notifyMenuOpened();
-  }
+  executeRobotCommand(robot, CharacterCommandType::MenuOpened);
   face->showStatusText("Menu");
 }
 
 void MenuOS::close() {
   state = MenuState::Closed;
   face->setOverlayActive(false);
-  if (robot != nullptr) {
-    robot->notifyMenuClosed();
-  }
+  executeRobotCommand(robot, CharacterCommandType::MenuClosed);
   face->showStatusText(skins[settings->activeSkin]->name());
   face->setDirty();
 }
@@ -245,19 +247,19 @@ void MenuOS::select() {
           break;
         case 1:
           demoActive = false;
-          robot->triggerThinking();
+          executeRobotCommand(robot, CharacterCommandType::Thinking);
           face->showStatusText("Thinking");
           close();
           break;
         case 2:
           demoActive = false;
-          robot->triggerSleeping();
+          executeRobotCommand(robot, CharacterCommandType::Sleeping);
           face->showStatusText("Sleepy");
           close();
           break;
         case 3:
           demoActive = false;
-          robot->sendSimulatorState();
+          executeRobotCommand(robot, CharacterCommandType::SendState);
           face->showStatusText("State Sent");
           close();
           break;
@@ -314,18 +316,14 @@ void MenuOS::applySkin(int idx) {
   settings->save();
   face->setSkin(skins[idx]);
   face->showStatusText(skins[idx]->name());
-  if (robot != nullptr) {
-    robot->setCharacterBySkin(idx);
-  }
+  executeRobotCommand(robot, CharacterCommandType::SetCharacter, idx);
 }
 
 void MenuOS::applyExpression(int idx) {
   if (idx < 0 || idx >= EXPR_COUNT) return;
   face->showExpression(EXPR_VALUES[idx]);
   face->showStatusText(EXPR_ITEMS[idx]);
-  if (robot != nullptr) {
-    robot->notifyDirectExpression();
-  }
+  executeRobotCommand(robot, CharacterCommandType::DirectExpression);
 }
 
 int MenuOS::currentMenuSize() const {

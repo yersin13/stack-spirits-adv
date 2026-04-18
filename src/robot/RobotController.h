@@ -5,6 +5,7 @@
 #include "ExpressionEngine.h"
 #include "CharacterProfile.h"
 #include "CharacterDialogue.h"
+#include "CharacterCommand.h"
 #include "MoodEngine.h"
 #include "BehaviorEngine.h"
 #include "CharacterOutputRouter.h"
@@ -18,6 +19,7 @@ public:
   void begin();
   void update();
 
+  void execute(const CharacterCommand& command);
   void triggerGreeting();
   void triggerThinking();
   void triggerSleeping();

@@ -31,6 +31,9 @@ This file is a lightweight working memory for short notes between sessions.
   - `InputEvent` now represents higher-level user intent
   - `InputHandler` can emit hardware-agnostic input events
   - `MenuOS` can consume intent events instead of depending only on raw keys
+- Command portability pass added:
+  - `CharacterCommand` now represents reusable robot actions
+  - `MenuOS` routes robot actions through the command layer instead of one-off direct calls
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
