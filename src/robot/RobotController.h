@@ -7,6 +7,7 @@
 #include "CharacterDialogue.h"
 #include "MoodEngine.h"
 #include "BehaviorEngine.h"
+#include "RobotSnapshot.h"
 #include "SoundManager.h"
 #include "../settings/Settings.h"
 #include "../ui/FaceManager.h"
@@ -28,6 +29,7 @@ public:
 
   void changeState(RobotState newState);
   const char* stateToString(RobotState state) const;
+  RobotSnapshot snapshot() const;
   void sendSimulatorState();
 
 private:
@@ -42,5 +44,6 @@ private:
   unsigned long    stateStart   = 0;
 
   void showCharacterLine(DialogueEvent event, const BehaviorAction* action = nullptr);
+  bool shouldShowIdleLine(const BehaviorAction& action) const;
   DialogueContext dialogueContext() const;
 };

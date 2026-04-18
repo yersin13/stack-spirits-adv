@@ -25,7 +25,9 @@ void RobotController::update() {
     if (action.trigger) {
       mood.onEvent(MoodEvent::IdlePulse);
       expressions.setOverride(action.expression, static_cast<int>(action.durationMs));
-      showCharacterLine(DialogueEvent::IdleAction, &action);
+      if (shouldShowIdleLine(action)) {
+        showCharacterLine(DialogueEvent::IdleAction, &action);
+      }
       if (action.playful) {
         settings.recordInteraction(settings.activeSkin);
       }
@@ -133,20 +135,51 @@ const char* RobotController::stateToString(RobotState state) const {
   }
 }
 
+RobotSnapshot RobotController::snapshot() const {
+  RobotSnapshot data;
+  data.state = currentState;
+  data.stateLabel = stateToString(currentState);
+  data.moodLabel = mood.moodLabel();
+  data.characterName = profile.name;
+  data.uptimeMs = millis();
+  data.bootCount = settings.bootCount;
+  data.interactionCount = settings.interactionCount;
+  data.favoriteCharacter = (settings.currentFavoriteSkin() == settings.activeSkin);
+  return data;
+}
+
 void RobotController::sendSimulatorState() {
+  const RobotSnapshot data = snapshot();
   Serial.print("{\"state\":\"");
-  Serial.print(stateToString(currentState));
+  Serial.print(data.stateLabel);
   Serial.print("\",\"uptime\":");
-  Serial.print(millis());
+  Serial.print(data.uptimeMs);
   Serial.print(",\"mood\":\"");
-  Serial.print(mood.moodLabel());
+  Serial.print(data.moodLabel);
+  Serial.print("\",\"character\":\"");
+  Serial.print(data.characterName);
+  Serial.print("\",\"boots\":");
+  Serial.print(data.bootCount);
   Serial.print("\",\"interactions\":");
-  Serial.print(settings.interactionCount);
+  Serial.print(data.interactionCount);
+  Serial.print(",\"favorite\":");
+  Serial.print(data.favoriteCharacter ? "true" : "false");
   Serial.println("}");
 }
 
 void RobotController::showCharacterLine(DialogueEvent event, const BehaviorAction* action) {
   face.showStatusText(CharacterDialogue::lineForEvent(profile, event, mood, dialogueContext(), action));
+}
+
+bool RobotController::shouldShowIdleLine(const BehaviorAction& action) const {
+  switch (action.scene) {
+    case BehaviorScene::MoodPulse:
+    case BehaviorScene::RestPause:
+    case BehaviorScene::FavoredPulse:
+      return true;
+    default:
+      return false;
+  }
 }
 
 DialogueContext RobotController::dialogueContext() const {

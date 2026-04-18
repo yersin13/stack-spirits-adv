@@ -20,6 +20,10 @@ This file is a lightweight working memory for short notes between sessions.
 - Behavior/dialogue polish pass added:
   - more idle scene variety
   - contextual dialogue using boot/interactions/favorite character
+- Calmer presentation pass added:
+  - less chatty wording
+  - idle behaviors update status text less often
+  - quieter internal snapshot layer for future simulator/Stack-chan reuse
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
@@ -35,6 +39,7 @@ Refine the new behavior/audio/memory stack:
 - consider microphone/reactive listening hooks
 - decide how much memory should be persisted versus session-only
 - prepare cleaner hardware abstraction for later Stack-chan migration
+- keep the UX calm and avoid over-stylized dialogue
 
 Then move toward Phase 2:
 
