@@ -1,5 +1,17 @@
 #include "FaceManager.h"
 
+namespace {
+FaceExpression remapExpression(FaceExpression expr) {
+  // The current skin pack reads Angry/Sad opposite to the expected on-device result.
+  // Remap them here so labels/state names can stay stable while visuals match intent.
+  switch (expr) {
+    case FaceExpression::Angry: return FaceExpression::Sad;
+    case FaceExpression::Sad:   return FaceExpression::Angry;
+    default:                    return expr;
+  }
+}
+}
+
 FaceManager::FaceManager() : canvas(&M5.Display) {}
 
 void FaceManager::begin() {
@@ -27,6 +39,7 @@ void FaceManager::update() {
 }
 
 void FaceManager::showExpression(FaceExpression expr) {
+  expr = remapExpression(expr);
   if (currentExpression != expr) {
     currentExpression = expr;
     dirty = true;
