@@ -37,6 +37,10 @@ This file is a lightweight working memory for short notes between sessions.
 - Core portability pass added:
   - `CharacterCore` now centralizes behavior/state/mood/profile logic
   - `RobotController` is thinner and more orchestration-focused
+- Ambient enhancement pass added:
+  - `AmbientListener` uses the Cardputer mic for subtle reactive listening
+  - ambient sound can trigger a brief `Listening` state with cooldowns
+  - controlled by `STACK_SPIRITS_ENABLE_MIC_REACTIVE`
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`

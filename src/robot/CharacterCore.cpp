@@ -58,6 +58,9 @@ CharacterReaction CharacterCore::execute(const CharacterCommand& command) {
     case CharacterCommandType::Greeting:
       return changeState(RobotState::Happy, now);
 
+    case CharacterCommandType::Listening:
+      return changeState(RobotState::Listening, now);
+
     case CharacterCommandType::Thinking:
       return changeState(RobotState::Thinking, now);
 
@@ -81,8 +84,6 @@ CharacterReaction CharacterCore::execute(const CharacterCommand& command) {
       reaction.intent.idleExpression = mood.currentIdleExpression();
       reaction.intent.playSound = true;
       reaction.intent.soundCue = SoundCue::DirectExpression;
-      reaction.hasDialogue = true;
-      reaction.dialogueEvent = DialogueEvent::DirectExpression;
       reaction.recordInteraction = true;
       return reaction;
 
@@ -154,6 +155,9 @@ CharacterReaction CharacterCore::changeState(RobotState newState, unsigned long 
       reaction.intent.soundCue = SoundCue::Greeting;
       reaction.hasDialogue = true;
       reaction.dialogueEvent = DialogueEvent::Greeting;
+      reaction.recordInteraction = true;
+      break;
+    case RobotState::Listening:
       reaction.recordInteraction = true;
       break;
     case RobotState::Thinking:

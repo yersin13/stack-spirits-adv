@@ -5,6 +5,7 @@
 enum class CharacterCommandType {
   None,
   Greeting,
+  Listening,
   Thinking,
   Sleeping,
   SendState,

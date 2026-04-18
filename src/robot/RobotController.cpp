@@ -1,4 +1,5 @@
 #include "RobotController.h"
+#include "../input/AmbientListener.h"
 
 RobotController::RobotController(CharacterOutputRouter& outputRouter, Settings& appSettings)
   : output(outputRouter), settings(appSettings) {}
@@ -9,6 +10,11 @@ CharacterCommand makeCommand(CharacterCommandType type, int value = -1) {
   command.type = type;
   command.value = value;
   return command;
+}
+
+AmbientListener& ambientListener() {
+  static AmbientListener listener;
+  return listener;
 }
 }
 
@@ -50,6 +56,7 @@ void RobotController::begin() {
   settings.recordBoot();
   core.begin();
   output.begin();
+  ambientListener().begin();
   output.setIdleExpression(core.idleExpression());
   currentState = core.state();
   output.setState(currentState);
@@ -63,6 +70,11 @@ void RobotController::begin() {
 
 void RobotController::update() {
   const unsigned long now = millis();
+
+  if (currentState == RobotState::Idle && ambientListener().update(now)) {
+    applyReaction(core.execute(makeCommand(CharacterCommandType::Listening)));
+  }
+
   applyReaction(core.update(now));
   currentState = core.state();
   output.setIdleExpression(core.idleExpression());
