@@ -1,7 +1,7 @@
 #include "MenuOS.h"
 #include "../robot/RobotController.h"
 
-static const char* MAIN_ITEMS[]  = { "Characters", "Expressions", "Robot", "Settings" };
+static const char* MAIN_ITEMS[]  = { "Characters", "Expressions", "Actions", "Settings" };
 static const char* EXPR_ITEMS[]  = {
   "Idle", "Happy", "Curious", "Sleepy", "Surprised",
   "Scared", "Angry", "Sad", "Mischief", "Confused",
@@ -44,6 +44,14 @@ int nextValueFromList(int current, const int* values, int count) {
     }
   }
   return values[0];
+}
+
+String formatBlinkRate(int blinkRateMs) {
+  String value = String(blinkRateMs / 1000);
+  value += ".";
+  value += String((blinkRateMs % 1000) / 100);
+  value += "s";
+  return value;
 }
 }
 
@@ -242,7 +250,7 @@ void MenuOS::select() {
           lastDemoAt = 0;
           applyExpression(demoStep);
           demoStep = 1;
-          face->showStatusText("Demo");
+          face->showStatusText("Preview");
           close();
           break;
         case 1:
@@ -254,7 +262,7 @@ void MenuOS::select() {
         case 2:
           demoActive = false;
           executeRobotCommand(robot, CharacterCommandType::Sleeping);
-          face->showStatusText("Sleepy");
+          face->showStatusText("Resting");
           close();
           break;
         case 3:
@@ -274,7 +282,7 @@ void MenuOS::select() {
           sizeof(BRIGHTNESS_VALUES) / sizeof(BRIGHTNESS_VALUES[0])
         );
         M5.Display.setBrightness(settings->brightness);
-        face->showStatusText((String("Bright ") + settings->brightness).c_str());
+        face->showStatusText((String("Brightness ") + settings->brightness).c_str());
       } else if (selectedIdx == 1) {
         settings->animSpeed = nextValueFromList(
           settings->animSpeed,
@@ -282,7 +290,7 @@ void MenuOS::select() {
           sizeof(ANIM_SPEED_VALUES) / sizeof(ANIM_SPEED_VALUES[0])
         );
         face->setAnimationSpeedPercent(settings->animSpeed);
-        face->showStatusText((String("Anim ") + settings->animSpeed + "%").c_str());
+        face->showStatusText((String("Motion ") + settings->animSpeed + "%").c_str());
       } else if (selectedIdx == 2) {
         settings->blinkRate = nextValueFromList(
           settings->blinkRate,
@@ -290,7 +298,7 @@ void MenuOS::select() {
           sizeof(BLINK_RATE_VALUES) / sizeof(BLINK_RATE_VALUES[0])
         );
         face->setBlinkRate(settings->blinkRate);
-        face->showStatusText((String("Blink ") + settings->blinkRate).c_str());
+        face->showStatusText((String("Blink ") + formatBlinkRate(settings->blinkRate)).c_str());
       }
       settings->save();
       break;
@@ -346,7 +354,7 @@ const char* MenuOS::currentMenuLabel(int idx) const {
     case MenuState::Expressions:
       return EXPR_ITEMS[idx];
     case MenuState::Robot: {
-      static const char* robotItems[] = { "Demo", "Thinking", "Sleep", "Send State" };
+      static const char* robotItems[] = { "Preview", "Think", "Rest", "Send State" };
       return robotItems[idx];
     }
     case MenuState::SettingsMenu: {
@@ -354,9 +362,9 @@ const char* MenuOS::currentMenuLabel(int idx) const {
       if (idx == 0) {
         label = String(SETTINGS_ITEMS[idx]) + ": " + settings->brightness;
       } else if (idx == 1) {
-        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->animSpeed + "%";
+        label = String("Motion") + ": " + settings->animSpeed + "%";
       } else {
-        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->blinkRate;
+        label = String("Blink") + ": " + formatBlinkRate(settings->blinkRate);
       }
       return label.c_str();
     }
@@ -369,7 +377,7 @@ const char* MenuOS::menuTitle() const {
     case MenuState::Main:        return "MENU";
     case MenuState::Spirits:     return "Characters";
     case MenuState::Expressions: return "Expressions";
-    case MenuState::Robot:       return "Robot";
+    case MenuState::Robot:       return "Actions";
     case MenuState::SettingsMenu:return "Settings";
     default: return "";
   }

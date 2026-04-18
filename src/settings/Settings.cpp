@@ -1,11 +1,20 @@
 #include "Settings.h"
 
+namespace {
+template <typename T>
+T clampValue(T value, T minimum, T maximum) {
+  if (value < minimum) return minimum;
+  if (value > maximum) return maximum;
+  return value;
+}
+}
+
 void Settings::begin() {
   prefs.begin("stackchan", false);
-  activeSkin = prefs.getInt("skin", 0);
-  brightness = prefs.getInt("bright", 80);
-  animSpeed  = prefs.getInt("animSpd", 100);
-  blinkRate  = prefs.getInt("blink", 3600);
+  activeSkin = clampValue(prefs.getInt("skin", 0), 0, SKIN_COUNT - 1);
+  brightness = clampValue(prefs.getInt("bright", 80), 10, 100);
+  animSpeed  = clampValue(prefs.getInt("animSpd", 100), 25, 200);
+  blinkRate  = clampValue(prefs.getInt("blink", 3600), 800, 6000);
   bootCount = prefs.getULong("boots", 0);
   interactionCount = prefs.getULong("interact", 0);
 
