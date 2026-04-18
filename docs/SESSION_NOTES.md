@@ -6,23 +6,31 @@ This file is a lightweight working memory for short notes between sessions.
 
 - Repo has been created and pushed to GitHub
 - Base project snapshot is established
-- `README.md` was added locally and still needs commit/push
-- Roadmap has been documented in `docs/ROADMAP.md`
-- Next coding task is `Phase 1`
+- `README.md`, roadmap, and session continuity docs were committed
+- Phase 1 foundation has been implemented and builds successfully
+- New core modules added:
+  - `CharacterProfile`
+  - `MoodEngine`
+  - `BehaviorEngine`
+- These are now integrated with:
+  - `RobotController`
+  - `ExpressionEngine`
+  - `MenuOS`
 
 ## Next Task
 
-Implement:
+Continue Phase 1 by refining behavior quality:
 
-- `CharacterProfile`
-- `MoodEngine`
-- `BehaviorEngine`
+- improve idle-action variety and timing
+- add richer status/dialogue phrasing
+- decide whether settings should persist active character behavior traits
+- prepare hooks for future `SoundManager`
 
-Then connect them into:
+Then move toward Phase 2:
 
-- `RobotController`
-- `ExpressionEngine`
-- current update flow
+- richer contextual reactions
+- on-device interaction polish
+- companion-like responsiveness
 
 ## Resume Prompt
 

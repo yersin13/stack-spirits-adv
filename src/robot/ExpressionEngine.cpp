@@ -7,6 +7,15 @@ void ExpressionEngine::setState(RobotState state) {
   }
 }
 
+void ExpressionEngine::setIdleExpression(FaceExpression expr) {
+  if (idleExpression != expr) {
+    idleExpression = expr;
+    if (currentState == RobotState::Idle && !overrideActive) {
+      stateDirty = true;
+    }
+  }
+}
+
 void ExpressionEngine::setOverride(FaceExpression expr, int durationMs) {
   overrideExpr   = expr;
   overrideActive = true;
@@ -46,7 +55,7 @@ void ExpressionEngine::update(FaceManager& face) {
 
 FaceExpression ExpressionEngine::stateToExpression(RobotState state) const {
   switch (state) {
-    case RobotState::Idle:      return FaceExpression::Idle;
+    case RobotState::Idle:      return idleExpression;
     case RobotState::Listening: return FaceExpression::Curious;
     case RobotState::Thinking:  return FaceExpression::Focused;
     case RobotState::Speaking:  return FaceExpression::Happy;

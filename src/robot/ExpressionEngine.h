@@ -8,6 +8,7 @@
 class ExpressionEngine {
 public:
   void setState(RobotState state);
+  void setIdleExpression(FaceExpression expr);
   void setOverride(FaceExpression expr, int durationMs = 0);
   void clearOverride();
   void update(FaceManager& face);
@@ -17,6 +18,7 @@ public:
 
 private:
   RobotState     currentState  = RobotState::Idle;
+  FaceExpression idleExpression = FaceExpression::Idle;
   FaceExpression overrideExpr  = FaceExpression::Idle;
   bool           overrideActive = false;
   unsigned long  overrideUntil = 0;

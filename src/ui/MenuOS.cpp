@@ -21,10 +21,13 @@ static const int ANIM_SPEED_VALUES[] = { 50, 75, 100, 125, 150 };
 static const int BLINK_RATE_VALUES[] = { 1800, 2600, 3600, 4800 };
 
 namespace {
-void showQuickExpression(FaceManager* face, FaceExpression expr, const char* label) {
+void showQuickExpression(FaceManager* face, RobotController* robot, FaceExpression expr, const char* label) {
   if (face == nullptr) return;
   face->showExpression(expr);
   face->showStatusText(label);
+  if (robot != nullptr) {
+    robot->notifyDirectExpression();
+  }
 }
 
 int nextValueFromList(int current, const int* values, int count) {
@@ -83,18 +86,18 @@ void MenuOS::handleKey(char key) {
     // This avoids the older demo-cycle behavior and keeps each key stable.
     demoActive = false;
     switch (key) {
-      case 'i': case 'I': showQuickExpression(face, FaceExpression::Idle, "Idle"); return;
-      case 'h': case 'H': showQuickExpression(face, FaceExpression::Happy, "Happy"); return;
-      case 'c': case 'C': showQuickExpression(face, FaceExpression::Curious, "Curious"); return;
-      case 's': case 'S': showQuickExpression(face, FaceExpression::Surprised, "Surprised"); return;
+      case 'i': case 'I': showQuickExpression(face, robot, FaceExpression::Idle, "Idle"); return;
+      case 'h': case 'H': showQuickExpression(face, robot, FaceExpression::Happy, "Happy"); return;
+      case 'c': case 'C': showQuickExpression(face, robot, FaceExpression::Curious, "Curious"); return;
+      case 's': case 'S': showQuickExpression(face, robot, FaceExpression::Surprised, "Surprised"); return;
       case 'e': case 'E':
-      case 'y': case 'Y': showQuickExpression(face, FaceExpression::Sleepy, "Sleepy"); return;
-      case 'r': case 'R': showQuickExpression(face, FaceExpression::Scared, "Scared"); return;
-      case 'a': case 'A': showQuickExpression(face, FaceExpression::Angry, "Angry"); return;
-      case 'd': case 'D': showQuickExpression(face, FaceExpression::Sad, "Sad"); return;
-      case 'm': case 'M': showQuickExpression(face, FaceExpression::Mischief, "Mischief"); return;
-      case 'n': case 'N': showQuickExpression(face, FaceExpression::Confused, "Confused"); return;
-      case 'f': case 'F': showQuickExpression(face, FaceExpression::Focused, "Focused"); return;
+      case 'y': case 'Y': showQuickExpression(face, robot, FaceExpression::Sleepy, "Sleepy"); return;
+      case 'r': case 'R': showQuickExpression(face, robot, FaceExpression::Scared, "Scared"); return;
+      case 'a': case 'A': showQuickExpression(face, robot, FaceExpression::Angry, "Angry"); return;
+      case 'd': case 'D': showQuickExpression(face, robot, FaceExpression::Sad, "Sad"); return;
+      case 'm': case 'M': showQuickExpression(face, robot, FaceExpression::Mischief, "Mischief"); return;
+      case 'n': case 'N': showQuickExpression(face, robot, FaceExpression::Confused, "Confused"); return;
+      case 'f': case 'F': showQuickExpression(face, robot, FaceExpression::Focused, "Focused"); return;
       case '`': case '\t': open(); return;
       default:             return;
     }
@@ -265,12 +268,18 @@ void MenuOS::applySkin(int idx) {
   settings->save();
   face->setSkin(skins[idx]);
   face->showStatusText(skins[idx]->name());
+  if (robot != nullptr) {
+    robot->setCharacterBySkin(idx);
+  }
 }
 
 void MenuOS::applyExpression(int idx) {
   if (idx < 0 || idx >= EXPR_COUNT) return;
   face->showExpression(EXPR_VALUES[idx]);
   face->showStatusText(EXPR_ITEMS[idx]);
+  if (robot != nullptr) {
+    robot->notifyDirectExpression();
+  }
 }
 
 int MenuOS::currentMenuSize() const {
