@@ -1,8 +1,8 @@
 # Stack Spirits Advanced
 
-`Stack Spirits Advanced` is a PlatformIO project for the `M5Cardputer` / `ESP32-S3` that turns the device into a small expressive character interface with multiple spirits, animated face states, a keyboard-driven menu, and persistent settings.
+`Stack Spirits Advanced` is a PlatformIO project for the `M5Cardputer` / `ESP32-S3` that turns the device into a compact expressive character interface with multiple selectable characters, animated face states, a keyboard-driven menu, and persistent settings.
 
-This repository is the base we will build from as we add new enhancements, behaviors, visuals, and interaction features.
+This repository now serves as a stable Cardputer enhancement baseline and a future-facing behavior testbed for later `Stack-chan` work.
 
 Project planning and session continuity live in:
 
@@ -11,12 +11,25 @@ Project planning and session continuity live in:
 
 ## Current Features
 
-- Multiple selectable spirits/skins: `Luna`, `Totoro`, `Jiji`, `Calcifer`, and `Heen`
+- Multiple selectable characters/skins: `Luna`, `Totoro`, `Jiji`, `Calcifer`, and `Heen`
 - Animated face expressions with idle motion, blinking, gaze shifts, and status text
+- Character-weighted idle behavior so each character feels a bit more distinct
 - Keyboard shortcuts for quick emotion changes
-- Overlay menu for spirit selection, expressions, robot actions, and settings
+- Overlay menu for character selection, expressions, actions, and settings
 - Saved preferences for active skin, brightness, animation speed, and blink rate
 - Basic robot state flow for idle, happy, thinking, speaking, sleeping, and simulator output
+- Usage memory for boot count, interaction count, and character preference tracking
+- Settings reset actions for display tuning and usage stats
+
+## Current Status
+
+The project is currently in a solid `safe v1` state on Cardputer:
+
+- behavior foundation is in place
+- portability seams for future Stack-chan work are in place
+- visual and menu polish passes have been completed
+- sound is present in code but disabled by default
+- mic-reactive behavior was tested and parked after causing device glitches
 
 ## Hardware Target
 
@@ -45,7 +58,7 @@ pio device monitor -b 115200
 
 ### Quick Shortcuts
 
-- `1`-`5`: switch spirits
+- `1`-`5`: switch characters
 - `` ` `` or `Tab`: open/close menu
 - `I`: idle
 - `H`: happy
@@ -92,13 +105,13 @@ That keeps input responsive, updates robot state, applies expression logic, redr
 
 ## Roadmap Direction
 
-This repo is intended to evolve into a richer character platform. Likely next areas include:
+This repo is intended to evolve into a richer character platform and Stack-chan prototyping base. Likely next areas include:
 
-- better animation and mood transitions
-- more robot behaviors and interaction states
-- audio, dialogue, or simulator integration
+- on-device tuning based on testing
+- more refined animation and mood transitions
+- safer audio design revisited later
 - more polished skins and visual effects
-- cleaner architecture for adding future spirits and features
+- future Stack-chan adaptation once the Cardputer behavior baseline feels right
 
 ## Repository
 

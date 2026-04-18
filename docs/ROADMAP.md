@@ -155,23 +155,47 @@ Highest-value work:
 - overbuilding lore/naming the user does not actually like
 - tight coupling between behavior logic and device-specific APIs
 
+## Current Milestone
+
+The repo now has a stable Cardputer enhancement baseline with these major pieces in place:
+
+- `CharacterProfile`
+- `MoodEngine`
+- `BehaviorEngine`
+- `CharacterDialogue`
+- `SoundManager` scaffold
+- `CharacterOutputRouter`
+- `InputEvent`
+- `CharacterCommand`
+- `RobotSnapshot`
+- `CharacterCore`
+
+The current implementation has also received:
+
+- calmer idle pacing
+- character-weighted idle behavior
+- visual polish across multiple skins
+- menu/settings cleanup
+- settings reset actions
+
 ## Current Decision
 
-The agreed next implementation step is:
+The next work should not be another large architecture push.
 
-`Start Phase 1`
+The agreed direction now is:
 
-Specifically:
+`Test the current Cardputer baseline, tune what feels off, and only then choose the next major feature area.`
 
-- add `CharacterProfile`
-- add `MoodEngine`
-- add `BehaviorEngine`
-- wire them into the current app as the first architectural enhancement pass
+Likely next feature branches:
+
+- revisit audio later with more intentional character-aligned design
+- expand behavior/dialogue only if testing shows it is needed
+- start explicit Stack-chan adaptation once the Cardputer baseline feels stable
 
 ## How To Resume In A Future Chat
 
 If context is lost, say something like:
 
-`Read README.md and docs/ROADMAP.md, then continue Phase 1. This repo is a Cardputer-based character behavior prototype for future Stack-chan work.`
+`Read README.md, docs/ROADMAP.md, and docs/SESSION_NOTES.md, then continue from the current safe Cardputer baseline. Focus on testing, tuning, and choosing the next feature area.`
 
 That should be enough to recover direction quickly.

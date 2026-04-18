@@ -29,6 +29,19 @@ This file is a lightweight working memory for short notes between sessions.
   - most ambient idle actions now stay visual instead of constantly changing status text
   - main menu wording now uses `Characters` instead of `Spirits`
   - quieter internal snapshot layer for future simulator/Stack-chan reuse
+- Character tuning and polish passes added:
+  - angry/sad render inversion fixed at the display layer
+  - idle behavior is now weighted by each character's traits
+  - Totoro, Calcifer, and Heen expressions were refined
+  - status footer treatment was improved on selected skins
+- Menu/settings polish added:
+  - `Actions` menu naming replaces `Robot`
+  - `Preview` / `Think` / `Rest` wording is cleaner
+  - blink rate displays in seconds instead of raw milliseconds
+  - persisted display settings are clamped on load
+- Settings refinement added:
+  - `Reset Display` action restores brightness/motion/blink defaults
+  - `Reset Stats` clears boots/interactions/usage tracking
 - Portability pass added:
   - `CharacterOutputRouter` now separates character intent from direct face/expression/sound wiring
   - `RobotController` is less coupled to Cardputer-specific output paths
@@ -54,21 +67,15 @@ This file is a lightweight working memory for short notes between sessions.
 
 ## Next Task
 
-Refine the new behavior/audio/memory stack:
+Test the current stable baseline on device:
 
-- test the calmer idle pacing and reduced status churn on device
-- decide whether any characters still feel too busy or too quiet
-- continue with safe visual/behavior polish only
-- avoid microphone/reactive listening work for now
-
-Then move toward Phase 2:
-
-- richer contextual reactions
-- on-device interaction polish
-- companion-like responsiveness
+- confirm behavior pacing feels right across characters
+- decide whether dialogue/status output needs any further trimming
+- decide whether audio should stay parked for now
+- decide when to branch into explicit Stack-chan adaptation work
 
 ## Resume Prompt
 
 Use:
 
-`Please read README.md, docs/ROADMAP.md, and docs/SESSION_NOTES.md, then continue the safe behavior/visual enhancement pass.`
+`Please read README.md, docs/ROADMAP.md, and docs/SESSION_NOTES.md, then continue from the current stable Cardputer baseline.`
