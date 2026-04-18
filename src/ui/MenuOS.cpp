@@ -60,21 +60,20 @@ void MenuOS::handleKey(char key) {
         cycle++;
         return;
       }
-      case '\t': open(); return;
-      default:   return;
+      case '`': case '\t': open(); return;
+      default:             return;
     }
   }
 
   // Menu is open
   switch (key) {
-    case '\t':            close();        break;
-    case 0x1B: case '\b': back();         break;
-    case '\r':            select();       break;
-    case ';':             navigateUp();   break;
-    case '.':             navigateDown(); break;
-    // also allow wasd-style when fn not available
-    case 'w': case 'W':  navigateUp();   break;
-    case 'x': case 'X':  navigateDown(); break;
+    case '`': case '\t':  close();       break;
+    case '\b':            back();        break;
+    case '\r':            select();      break;
+    case ';':             navigateUp();  break;
+    case '.':             navigateDown();break;
+    case 'w': case 'W':  navigateUp();  break;
+    case 'x': case 'X':  navigateDown();break;
   }
 }
 

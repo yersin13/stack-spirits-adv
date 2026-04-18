@@ -1,29 +1,47 @@
 #include "ExpressionEngine.h"
 
 void ExpressionEngine::setState(RobotState state) {
-  currentState = state;
+  if (state != currentState) {
+    currentState = state;
+    stateDirty   = true;
+  }
 }
 
 void ExpressionEngine::setOverride(FaceExpression expr, int durationMs) {
   overrideExpr   = expr;
   overrideActive = true;
   overrideUntil  = durationMs > 0 ? millis() + durationMs : 0;
+  stateDirty     = true;
 }
 
 void ExpressionEngine::clearOverride() {
   overrideActive = false;
+  stateDirty     = true;
 }
 
 void ExpressionEngine::update(FaceManager& face) {
+  // Resolve what expression we want right now
+  FaceExpression target;
+
   if (overrideActive) {
     if (overrideUntil > 0 && millis() >= overrideUntil) {
       overrideActive = false;
+      stateDirty     = true;
+      target = stateToExpression(currentState);
     } else {
-      face.showExpression(overrideExpr);
-      return;
+      target = overrideExpr;
     }
+  } else {
+    target = stateToExpression(currentState);
   }
-  face.showExpression(stateToExpression(currentState));
+
+  // Only push to face when OUR target changes — this prevents us from
+  // overriding expressions set externally (e.g. by MenuOS shortcuts)
+  if (stateDirty || target != lastPushed) {
+    lastPushed = target;
+    stateDirty = false;
+    face.showExpression(target);
+  }
 }
 
 FaceExpression ExpressionEngine::stateToExpression(RobotState state) const {

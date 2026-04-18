@@ -22,7 +22,7 @@ void InputHandler::update() {
     else if (kb.del)      pressed = '\b';
     else if (kb.enter)    pressed = '\r';
     else if (kb.tab)      pressed = '\t';
-    else if (kb.opt)      pressed = 0x1B;
+    else if (kb.opt)      pressed = '`';   // backtick = menu toggle on Cardputer
 
     if (pressed && pressed != heldKey) {
       heldKey    = pressed;

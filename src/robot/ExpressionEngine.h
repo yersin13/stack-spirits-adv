@@ -22,4 +22,8 @@ private:
   unsigned long  overrideUntil = 0;
 
   FaceExpression stateToExpression(RobotState state) const;
+
+  // tracks what we last pushed to the face so we don't override external changes
+  FaceExpression lastPushed = FaceExpression::Idle;
+  bool           stateDirty = true;
 };

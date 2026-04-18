@@ -46,6 +46,7 @@ void FaceManager::setSkin(SkinBase* skin) {
     activeSkin = skin;
     dirty = true;
   }
+  
 }
 
 void FaceManager::updateAnimationState() {
