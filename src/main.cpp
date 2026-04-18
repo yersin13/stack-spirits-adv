@@ -30,8 +30,8 @@ void setup() {
 
   expressions.setState(RobotState::Idle);
 
-  input.onKey([](char k) {
-    menu.handleKey(k);
+  input.onEvent([](const InputEvent& event) {
+    menu.handleInputEvent(event);
   });
 
   Serial.println("[BOOT] Stackchan ready");

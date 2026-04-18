@@ -7,6 +7,7 @@
 #include "skins/JijiSkin.h"
 #include "skins/CalciferSkin.h"
 #include "skins/HeenSkin.h"
+#include "../input/InputEvent.h"
 #include "../settings/Settings.h"
 
 class RobotController;
@@ -25,6 +26,7 @@ public:
   MenuOS();
   void begin(FaceManager& face, Settings& settings, RobotController* robotController = nullptr);
   void handleKey(char key);
+  void handleInputEvent(const InputEvent& event);
   void update();
   bool isOpen() const { return state != MenuState::Closed; }
 

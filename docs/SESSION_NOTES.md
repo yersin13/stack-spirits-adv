@@ -27,6 +27,10 @@ This file is a lightweight working memory for short notes between sessions.
 - Portability pass added:
   - `CharacterOutputRouter` now separates character intent from direct face/expression/sound wiring
   - `RobotController` is less coupled to Cardputer-specific output paths
+- Input portability pass added:
+  - `InputEvent` now represents higher-level user intent
+  - `InputHandler` can emit hardware-agnostic input events
+  - `MenuOS` can consume intent events instead of depending only on raw keys
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`

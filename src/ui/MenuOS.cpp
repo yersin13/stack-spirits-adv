@@ -117,6 +117,46 @@ void MenuOS::handleKey(char key) {
   }
 }
 
+void MenuOS::handleInputEvent(const InputEvent& event) {
+  switch (event.type) {
+    case InputEventType::QuickSkin:
+      demoActive = false;
+      applySkin(event.skinIndex);
+      return;
+
+    case InputEventType::QuickExpression:
+      if (state == MenuState::Closed && event.label != nullptr) {
+        showQuickExpression(face, robot, event.expression, event.label);
+      }
+      return;
+
+    case InputEventType::ToggleMenu:
+      if (state == MenuState::Closed) open();
+      else close();
+      return;
+
+    case InputEventType::Back:
+      if (state != MenuState::Closed) back();
+      return;
+
+    case InputEventType::Select:
+      if (state != MenuState::Closed) select();
+      return;
+
+    case InputEventType::NavigateUp:
+      if (state != MenuState::Closed) navigateUp();
+      return;
+
+    case InputEventType::NavigateDown:
+      if (state != MenuState::Closed) navigateDown();
+      return;
+
+    case InputEventType::None:
+    default:
+      return;
+  }
+}
+
 void MenuOS::update() {
   if (demoActive && state == MenuState::Closed) {
     const unsigned long now = millis();
