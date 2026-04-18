@@ -40,6 +40,22 @@ void Settings::save() {
   }
 }
 
+void Settings::resetDisplaySettings() {
+  brightness = 80;
+  animSpeed = 100;
+  blinkRate = 3600;
+  save();
+}
+
+void Settings::resetUsageStats() {
+  bootCount = 0;
+  interactionCount = 0;
+  for (int i = 0; i < SKIN_COUNT; ++i) {
+    skinUseCounts[i] = 0;
+  }
+  save();
+}
+
 void Settings::recordBoot() {
   ++bootCount;
   save();

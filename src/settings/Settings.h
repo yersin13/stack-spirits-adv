@@ -8,6 +8,8 @@ public:
 
   void begin();
   void save();
+  void resetDisplaySettings();
+  void resetUsageStats();
   void recordBoot();
   void recordInteraction(int skinIndex);
   void recordCharacterSwitch(int skinIndex);

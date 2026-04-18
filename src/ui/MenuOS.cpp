@@ -15,7 +15,7 @@ static const FaceExpression EXPR_VALUES[] = {
   FaceExpression::LookLeft,FaceExpression::LookRight,
   FaceExpression::LookUp,  FaceExpression::LookDown
 };
-static const char* SETTINGS_ITEMS[] = { "Brightness", "Anim Speed", "Blink Rate" };
+static const char* SETTINGS_ITEMS[] = { "Brightness", "Motion", "Blink", "Reset Display", "Reset Stats" };
 static const int BRIGHTNESS_VALUES[] = { 40, 60, 80, 100 };
 static const int ANIM_SPEED_VALUES[] = { 50, 75, 100, 125, 150 };
 static const int BLINK_RATE_VALUES[] = { 1800, 2600, 3600, 4800 };
@@ -299,8 +299,19 @@ void MenuOS::select() {
         );
         face->setBlinkRate(settings->blinkRate);
         face->showStatusText((String("Blink ") + formatBlinkRate(settings->blinkRate)).c_str());
+      } else if (selectedIdx == 3) {
+        settings->resetDisplaySettings();
+        M5.Display.setBrightness(settings->brightness);
+        face->setAnimationSpeedPercent(settings->animSpeed);
+        face->setBlinkRate(settings->blinkRate);
+        face->showStatusText("Display reset");
+      } else if (selectedIdx == 4) {
+        settings->resetUsageStats();
+        face->showStatusText("Stats cleared");
       }
-      settings->save();
+      if (selectedIdx <= 2) {
+        settings->save();
+      }
       break;
 
     default: break;
@@ -340,7 +351,7 @@ int MenuOS::currentMenuSize() const {
     case MenuState::Spirits:     return SKIN_COUNT;
     case MenuState::Expressions: return EXPR_COUNT;
     case MenuState::Robot:       return 4;
-    case MenuState::SettingsMenu:return 3;
+    case MenuState::SettingsMenu:return 5;
     default: return 0;
   }
 }
@@ -362,9 +373,11 @@ const char* MenuOS::currentMenuLabel(int idx) const {
       if (idx == 0) {
         label = String(SETTINGS_ITEMS[idx]) + ": " + settings->brightness;
       } else if (idx == 1) {
-        label = String("Motion") + ": " + settings->animSpeed + "%";
+        label = String(SETTINGS_ITEMS[idx]) + ": " + settings->animSpeed + "%";
+      } else if (idx == 2) {
+        label = String(SETTINGS_ITEMS[idx]) + ": " + formatBlinkRate(settings->blinkRate);
       } else {
-        label = String("Blink") + ": " + formatBlinkRate(settings->blinkRate);
+        label = SETTINGS_ITEMS[idx];
       }
       return label.c_str();
     }
