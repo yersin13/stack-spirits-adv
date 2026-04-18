@@ -8,23 +8,29 @@ This file is a lightweight working memory for short notes between sessions.
 - Base project snapshot is established
 - `README.md`, roadmap, and session continuity docs were committed
 - Phase 1 foundation has been implemented and builds successfully
+- Follow-up enhancement pass is implemented and builds successfully
 - New core modules added:
   - `CharacterProfile`
   - `MoodEngine`
   - `BehaviorEngine`
+- New experience modules added:
+  - `CharacterDialogue`
+  - `SoundManager`
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
   - `MenuOS`
+  - `Settings`
 
 ## Next Task
 
-Continue Phase 1 by refining behavior quality:
+Refine the new behavior/audio/memory stack:
 
 - improve idle-action variety and timing
 - add richer status/dialogue phrasing
-- decide whether settings should persist active character behavior traits
-- prepare hooks for future `SoundManager`
+- consider microphone/reactive listening hooks
+- decide how much memory should be persisted versus session-only
+- prepare cleaner hardware abstraction for later Stack-chan migration
 
 Then move toward Phase 2:
 

@@ -43,6 +43,7 @@ BehaviorAction BehaviorEngine::update(unsigned long now, const MoodEngine& mood)
     case 4:
       action.expression = profile.favoredExpression;
       action.status = profile.name;
+      action.playful = true;
       break;
     default:
       action.expression = profile.rareExpression;

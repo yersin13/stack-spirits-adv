@@ -11,7 +11,7 @@ FaceManager     face;
 ExpressionEngine expressions;
 MenuOS          menu;
 InputHandler    input;
-RobotController robot(face, expressions);
+RobotController robot(face, expressions, settings);
 
 void setup() {
   auto cfg = M5.config();

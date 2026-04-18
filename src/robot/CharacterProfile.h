@@ -13,6 +13,8 @@ struct CharacterProfile {
   int playfulness;
   int sleepiness;
   int curiosity;
+  uint16_t voiceTone;
+  uint16_t accentTone;
 
   static CharacterProfile forSkinIndex(int skinIndex);
 };

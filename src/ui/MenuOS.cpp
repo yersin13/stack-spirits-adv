@@ -138,12 +138,18 @@ void MenuOS::open() {
   dirty = true;
   demoActive = false;
   face->setOverlayActive(true);
+  if (robot != nullptr) {
+    robot->notifyMenuOpened();
+  }
   face->showStatusText("Menu");
 }
 
 void MenuOS::close() {
   state = MenuState::Closed;
   face->setOverlayActive(false);
+  if (robot != nullptr) {
+    robot->notifyMenuClosed();
+  }
   face->showStatusText(skins[settings->activeSkin]->name());
   face->setDirty();
 }

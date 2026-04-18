@@ -1,14 +1,18 @@
 #include "RobotController.h"
 
-RobotController::RobotController(FaceManager& faceManager, ExpressionEngine& engine)
-  : face(faceManager), expressions(engine) {}
+RobotController::RobotController(FaceManager& faceManager, ExpressionEngine& engine, Settings& appSettings)
+  : face(faceManager), expressions(engine), settings(appSettings) {}
 
 void RobotController::begin() {
+  settings.recordBoot();
   mood.begin(profile);
   behavior.begin(profile);
+  sound.begin();
   mood.onEvent(MoodEvent::Boot);
   expressions.setIdleExpression(mood.currentIdleExpression());
   changeState(RobotState::Idle);
+  showCharacterLine(DialogueEvent::Boot);
+  sound.play(SoundCue::Boot, profile);
 }
 
 void RobotController::update() {
@@ -21,9 +25,11 @@ void RobotController::update() {
     if (action.trigger) {
       mood.onEvent(MoodEvent::IdlePulse);
       expressions.setOverride(action.expression, static_cast<int>(action.durationMs));
-      if (action.status != nullptr) {
-        face.showStatusText(action.status);
+      showCharacterLine(DialogueEvent::IdleAction, &action);
+      if (action.playful) {
+        settings.recordInteraction(settings.activeSkin);
       }
+      sound.play(SoundCue::IdleAction, profile);
       Serial.print("[BEHAVIOR] ");
       Serial.println(action.status != nullptr ? action.status : "Idle pulse");
     }
@@ -45,15 +51,20 @@ void RobotController::triggerThinking() { changeState(RobotState::Thinking); }
 void RobotController::triggerSleeping() {
   mood.onEvent(MoodEvent::SleepingStarted);
   expressions.setOverride(FaceExpression::Sleepy, 0);
-  face.showStatusText("Sleepy");
+  settings.recordInteraction(settings.activeSkin);
+  showCharacterLine(DialogueEvent::Sleeping);
+  sound.play(SoundCue::Sleeping, profile);
 }
 
 void RobotController::setCharacterBySkin(int skinIndex) {
   profile = CharacterProfile::forSkinIndex(skinIndex);
+  settings.recordCharacterSwitch(skinIndex);
   mood.setProfile(profile);
   mood.onEvent(MoodEvent::CharacterChanged);
   behavior.setProfile(profile);
   expressions.setIdleExpression(mood.currentIdleExpression());
+  showCharacterLine(DialogueEvent::CharacterChanged);
+  sound.play(SoundCue::CharacterChanged, profile);
 
   Serial.print("[CHARACTER] ");
   Serial.print(profile.name);
@@ -64,6 +75,17 @@ void RobotController::setCharacterBySkin(int skinIndex) {
 void RobotController::notifyDirectExpression() {
   mood.onEvent(MoodEvent::DirectExpression);
   expressions.setIdleExpression(mood.currentIdleExpression());
+  settings.recordInteraction(settings.activeSkin);
+  showCharacterLine(DialogueEvent::DirectExpression);
+  sound.play(SoundCue::DirectExpression, profile);
+}
+
+void RobotController::notifyMenuOpened() {
+  sound.play(SoundCue::MenuOpen, profile);
+}
+
+void RobotController::notifyMenuClosed() {
+  sound.play(SoundCue::MenuClose, profile);
 }
 
 void RobotController::changeState(RobotState newState) {
@@ -79,11 +101,17 @@ void RobotController::changeState(RobotState newState) {
   switch (currentState) {
     case RobotState::Happy:
       mood.onEvent(MoodEvent::Greeting);
+      settings.recordInteraction(settings.activeSkin);
+      showCharacterLine(DialogueEvent::Greeting);
+      sound.play(SoundCue::Greeting, profile);
       Serial.println("[MOTION] nod");
       Serial.println("[AUDIO] Hello!");
       break;
     case RobotState::Thinking:
       mood.onEvent(MoodEvent::ThinkingStarted);
+      settings.recordInteraction(settings.activeSkin);
+      showCharacterLine(DialogueEvent::Thinking);
+      sound.play(SoundCue::Thinking, profile);
       Serial.println("[MOTION] look up");
       break;
     default: break;
@@ -110,5 +138,13 @@ void RobotController::sendSimulatorState() {
   Serial.print(stateToString(currentState));
   Serial.print("\",\"uptime\":");
   Serial.print(millis());
+  Serial.print(",\"mood\":\"");
+  Serial.print(mood.moodLabel());
+  Serial.print("\",\"interactions\":");
+  Serial.print(settings.interactionCount);
   Serial.println("}");
+}
+
+void RobotController::showCharacterLine(DialogueEvent event, const BehaviorAction* action) {
+  face.showStatusText(CharacterDialogue::lineForEvent(profile, event, mood, action));
 }

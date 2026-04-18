@@ -10,6 +10,7 @@ struct BehaviorAction {
   FaceExpression expression = FaceExpression::Idle;
   unsigned long durationMs = 0;
   const char* status = nullptr;
+  bool playful = false;
 };
 
 class BehaviorEngine {
