@@ -3,11 +3,9 @@
 #include <Arduino.h>
 #include "RobotState.h"
 #include "ExpressionEngine.h"
-#include "CharacterProfile.h"
 #include "CharacterDialogue.h"
 #include "CharacterCommand.h"
-#include "MoodEngine.h"
-#include "BehaviorEngine.h"
+#include "CharacterCore.h"
 #include "CharacterOutputRouter.h"
 #include "RobotSnapshot.h"
 #include "../settings/Settings.h"
@@ -36,13 +34,10 @@ public:
 private:
   CharacterOutputRouter& output;
   Settings&        settings;
-  CharacterProfile  profile = CharacterProfile::forSkinIndex(0);
-  MoodEngine        mood;
-  BehaviorEngine    behavior;
+  CharacterCore     core;
   RobotState       currentState = RobotState::Idle;
-  unsigned long    stateStart   = 0;
 
+  void applyReaction(const CharacterReaction& reaction);
   void showCharacterLine(DialogueEvent event, const BehaviorAction* action = nullptr);
-  bool shouldShowIdleLine(const BehaviorAction& action) const;
   DialogueContext dialogueContext() const;
 };

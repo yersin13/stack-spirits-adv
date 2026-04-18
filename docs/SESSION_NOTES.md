@@ -34,6 +34,9 @@ This file is a lightweight working memory for short notes between sessions.
 - Command portability pass added:
   - `CharacterCommand` now represents reusable robot actions
   - `MenuOS` routes robot actions through the command layer instead of one-off direct calls
+- Core portability pass added:
+  - `CharacterCore` now centralizes behavior/state/mood/profile logic
+  - `RobotController` is thinner and more orchestration-focused
 - These are now integrated with:
   - `RobotController`
   - `ExpressionEngine`
